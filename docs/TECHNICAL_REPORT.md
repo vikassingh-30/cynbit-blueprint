@@ -141,6 +141,7 @@ Input (`Automated Document Handling` scenario):
 ### Automated Unit, API & E2E Suites
 - **Vitest (`npm run test`):** `5` test files, `30` passing tests covering catalog verification, `/api/health`, recommendation correctness across services/SaaS/ties/conflicts/insufficient-info, `400`/`413` HTTP bounds, Zod schema pruning, conditional architecture nodes, customized roadmaps, INR/USD estimator math without silent FX conversion, live completeness classification, and sanitized `.md`/`.json` formatting.
 - **Playwright (`npm run test:e2e`) + `@axe-core/playwright`:** `12` passing executions (`6` journeys across `desktop-chromium` and `mobile-chromium` Pixel 7) verifying end-to-end 4-step Guided Discovery, clickable architecture node inspector, live estimator recalculation, `@media print` brief visibility, `.md`/`.json` downloads, insufficient-info stale invalidation, opt-in `localStorage` draft restoration excluding `CONFIDENTIAL_NOTE_MUST_NOT_PERSIST`, `/evaluation` page interactive comparison, URL warning/Quick Inquiry carry-over, `320px..1440px` zero horizontal overflow, `prefers-reduced-motion`, keyboard interaction, zero console errors, and zero critical/serious axe violations. *(Playwright is configured with `workers: 1` after multi-worker runs revealed Windows local CPU timeout sensitivity.)*
+- **Live Vercel Production Smoke (`https://cynbit-blueprint-one.vercel.app`):** Verified all `14` production checks cleanly without authentication: public `HTTP 200` on `/` and `/evaluation`, `GET /api/health`, `POST /api/blueprint/recommend` (`200`/`400`/`413`), `POST /api/blueprint/demo-inquiry` (`transmittedToCynbit: false`), URL context & warning fallback, all 3 demo scenarios, node inspector, 5-stage roadmap, INR/USD estimator, `.md`/`.json`/`@media print`, PII-free draft recovery, Quick Inquiry, `375×812` mobile zero overflow, and zero console/page errors.
 
 ### 24-Scenario Synthetic Benchmark (`/evaluation`)
 All 24 test scenarios in `src/data/evaluation-scenarios.ts` had acceptable IDs and expected readiness locked prior to executing `runScenarioEvaluation()`:
@@ -198,10 +199,10 @@ If Cynbit Technologies adopts Blueprint on `cynbit.in` (without requiring any ac
 
 | Deliverable | Path / Reference | Status |
 | :--- | :--- | :--- |
-| **Source Repository (GitHub)** | Public repository (`cynbit-blueprint`, release `v1.0.0`) | Updated at Phase 3 publication |
-| **Live Prototype URL (Vercel)** | Public Next.js deployment | Updated at Phase 3 deployment |
-| **Evaluation Route** | `/evaluation` | Verified locally; checked on Vercel |
-| **Technical Report (Markdown & PDF)** | `docs/TECHNICAL_REPORT.md`, `docs/TECHNICAL_REPORT.pdf` | Authored & visually inspected |
+| **Source Repository (GitHub)** | [`https://github.com/vikassingh-30/cynbit-blueprint`](https://github.com/vikassingh-30/cynbit-blueprint) | Public repository (`main`, `phase2-baseline`, release `v1.0.0`) |
+| **Live Prototype URL (Vercel)** | [`https://cynbit-blueprint-one.vercel.app`](https://cynbit-blueprint-one.vercel.app) | Public HTTP `200`, live smoke suite passed |
+| **Evaluation Route** | [`https://cynbit-blueprint-one.vercel.app/evaluation`](https://cynbit-blueprint-one.vercel.app/evaluation) | Verified live (`HTTP 200` + interactive comparison) |
+| **Technical Report (Markdown & PDF)** | `docs/TECHNICAL_REPORT.md`, `docs/TECHNICAL_REPORT.pdf` | Authored & visually inspected (10 pages) |
 | **Demo & Interview Guides** | `docs/DEMO_GUIDE.md`, `docs/INTERVIEW_GUIDE.md` | Authored & grounded in source |
 | **Website Audit & Architecture Docs** | `docs/WEBSITE_AUDIT.md`, `docs/ARCHITECTURE.md` | Verified & maintained |
 

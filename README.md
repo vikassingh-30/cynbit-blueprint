@@ -8,9 +8,10 @@ Cynbit Blueprint upgrades the **"The Blueprint"** section on Cynbit Technologies
 
 | Resource | Location | Status |
 | :--- | :--- | :--- |
-| **Live Deployed Prototype** | Pending public Vercel deployment (Step 5) | Local production verified (`http://localhost:3000`) |
-| **Live Evaluation Page** | `/evaluation` route on live app | Verified locally (`http://localhost:3000/evaluation`) |
-| **Technical Report (PDF)** | [`docs/TECHNICAL_REPORT.pdf`](./docs/TECHNICAL_REPORT.pdf) | Full 12-section engineering report (paired with [`docs/TECHNICAL_REPORT.md`](./docs/TECHNICAL_REPORT.md)) |
+| **Live Deployed Prototype** | [`https://cynbit-blueprint-one.vercel.app`](https://cynbit-blueprint-one.vercel.app) | Publicly accessible (`HTTP 200`, smoke-tested on Vercel Hobby) |
+| **Live Evaluation Page** | [`https://cynbit-blueprint-one.vercel.app/evaluation`](https://cynbit-blueprint-one.vercel.app/evaluation) | Verified live 24-scenario benchmark & Before/After comparison |
+| **GitHub Repository** | [`https://github.com/vikassingh-30/cynbit-blueprint`](https://github.com/vikassingh-30/cynbit-blueprint) | Public repo (`main` + `phase2-baseline` + `v1.0.0`) |
+| **Technical Report (PDF)** | [`docs/TECHNICAL_REPORT.pdf`](./docs/TECHNICAL_REPORT.pdf) | Full 10-page engineering report (paired with [`docs/TECHNICAL_REPORT.md`](./docs/TECHNICAL_REPORT.md)) |
 | **3–5 Min Demo Guide** | [`docs/DEMO_GUIDE.md`](./docs/DEMO_GUIDE.md) | 11-beat walkthrough + spoken narration script |
 | **Interview & Architecture Guide** | [`docs/INTERVIEW_GUIDE.md`](./docs/INTERVIEW_GUIDE.md) | System walkthrough + 22 technical Q&As |
 

@@ -10,7 +10,7 @@
 ### Deliverables
 - Read-only audit of `cynbit.in` (`/`, `/services`, `/products`, `/contact`) and reference screenshots (`docs/WEBSITE_AUDIT.md`).
 - Feature scope and modular architecture specification (`docs/ARCHITECTURE.md`).
-- Clean Git repository initialized at `C:\Dev\Cynbit-Blueprint` on `main`.
+- Clean Git repository initialized at the project root on `main`.
 - Minimal Next.js App Router + TypeScript strict + Tailwind CSS v4 + Zod + Vitest + Playwright setup with `GET /api/health` and Cynbit-inspired prototype shell.
 - Passing baseline typecheck, unit test sanity check, and production build.
 

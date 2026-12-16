@@ -6,7 +6,7 @@ export async function GET() {
     status: "ok",
     prototype: true,
     officialService: false,
-    phase: "phase-0-foundation",
+    phase: "phase-1-mvp",
     catalog: {
       services: CYNBIT_SERVICES.length,
       products: CYNBIT_PRODUCTS.length,

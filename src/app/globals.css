@@ -11,6 +11,8 @@
   --color-ink-muted: #3e494a;
   --color-teal: #006067;
   --color-teal-hover: #007b83;
+  --color-teal-deep: #00454a;
+  --color-teal-dark: #06282c;
   --color-gold: #774e00;
   --color-gold-pill: #ffddb3;
   --color-gold-ink: #291800;
@@ -25,6 +27,8 @@
   --cb-ink-muted: #3e494a;
   --cb-teal: #006067;
   --cb-teal-hover: #007b83;
+  --cb-teal-deep: #00454a;
+  --cb-teal-dark: #06282c;
   --cb-teal-soft: #e6f2f3;
   --cb-gold: #774e00;
   --cb-gold-soft: #ffddb3;
@@ -33,7 +37,8 @@
   --cb-radius-card: 1.5rem;
   --cb-radius-control: 0.75rem;
   --cb-shadow-sm: 0 1px 2px rgba(24, 28, 29, 0.04);
-  --cb-shadow-md: 0 8px 24px -12px rgba(0, 96, 103, 0.14);
+  --cb-shadow-md: 0 12px 32px -14px rgba(0, 96, 103, 0.16);
+  --cb-shadow-hero: 0 24px 54px -24px rgba(6, 40, 44, 0.42);
 }
 
 html {
@@ -57,9 +62,28 @@ body {
 /* Subtle engineering blueprint background grid */
 .cb-blueprint-grid {
   background-image:
-    linear-gradient(to right, rgba(0, 96, 103, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 96, 103, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(0, 96, 103, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 96, 103, 0.055) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Dark architectural chamber fine grid */
+.cb-arch-chamber {
+  background-color: #06282c;
+  background-image:
+    radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 38%),
+      rgba(13, 148, 158, 0.2),
+      transparent 72%
+    ),
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+/* Interactive Bento surface border accent */
+.cb-spotlight-card {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 /* Direction-aware step transitions (composited transform & opacity only) */
@@ -87,11 +111,9 @@ body {
 
 @keyframes cbFadeEnter {
   from {
-    opacity: 0;
     transform: translateY(6px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -102,6 +124,18 @@ body {
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cbPulseBeacon {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
   }
 }
 
@@ -119,7 +153,10 @@ body {
 
 .cb-flow-path {
   stroke-dasharray: 5 5;
-  animation: cbFlowDash 1.8s linear infinite;
+}
+
+.cb-pulse-beacon {
+  animation: cbPulseBeacon 2.2s ease-in-out 2;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -129,7 +166,8 @@ body {
 
   .cb-step-forward,
   .cb-step-backward,
-  .cb-hero-enter {
+  .cb-hero-enter,
+  .cb-pulse-beacon {
     animation: none;
   }
 
@@ -145,6 +183,31 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Explicit in-app motion toggle support matching system reduced motion */
+html[data-motion="reduced"] {
+  scroll-behavior: auto;
+}
+
+html[data-motion="reduced"] .cb-step-forward,
+html[data-motion="reduced"] .cb-step-backward,
+html[data-motion="reduced"] .cb-hero-enter,
+html[data-motion="reduced"] .cb-pulse-beacon {
+  animation: none;
+}
+
+html[data-motion="reduced"] .cb-flow-path {
+  animation: none;
+  stroke-dasharray: none;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* Native printable executive report layout */

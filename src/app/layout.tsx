@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
+import { MotionProvider } from "@/components/MotionProvider";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -46,7 +47,7 @@ export default function RootLayout({
           <span className="font-semibold">cynbit.in</span>. Not an official
           Cynbit Technologies service; no personal data is transmitted or stored.
         </div>
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

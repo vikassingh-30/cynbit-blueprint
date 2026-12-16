@@ -1,0 +1,654 @@
+"use client";
+
+import { useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Copy,
+  Download,
+  RefreshCw,
+  Send,
+  ShieldAlert,
+} from "lucide-react";
+import {
+  formatBlueprintJson,
+  formatBlueprintMarkdown,
+} from "@/lib/blueprint/formatter";
+import type {
+  DemoInquiryReceipt,
+  EntryContext,
+  RecommendationItem,
+  StructuredBlueprint,
+} from "@/types/blueprint";
+
+interface BlueprintResultViewProps {
+  blueprint: StructuredBlueprint | null;
+  isLoading: boolean;
+  isStale: boolean;
+  errorMessage?: string;
+  entryContext?: EntryContext;
+  onRetry: () => void;
+  onEditStep: (step: 1 | 2 | 3) => void;
+  headingRef: React.RefObject<HTMLHeadingElement | null>;
+}
+
+function RecommendationCard({
+  item,
+  highlighted = false,
+}: {
+  item: RecommendationItem;
+  highlighted?: boolean;
+}) {
+  return (
+    <article
+      className={`rounded-2xl border p-5 ${
+        highlighted
+          ? "border-[#006067] bg-white ring-1 ring-[#006067]/30"
+          : "border-[#bdc9ca]/55 bg-[#f7fafa]"
+      }`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <span className="inline-flex items-center rounded-full bg-[#ffddb3] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#291800]">
+            {item.kind === "product" ? "Cynbit SaaS Product" : "Cynbit Service"}{" "}
+            • {item.tier}
+          </span>
+          <h4 className="mt-2 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-[#181c1d]">
+            {item.name}
+          </h4>
+          <p className="text-xs font-semibold text-[#006067]">
+            {item.categoryLabel}
+          </p>
+        </div>
+
+        <div className="rounded-xl bg-[#f1f4f4] px-3 py-1.5 text-right">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#3e494a]">
+            Rule Relevance
+          </span>
+          <span className="font-[family-name:var(--font-plus-jakarta)] text-sm font-extrabold text-[#181c1d]">
+            {item.score}/100
+          </span>
+        </div>
+      </div>
+
+      <p className="mt-3 text-sm leading-relaxed text-[#3e494a]">
+        {item.reasoning}
+      </p>
+
+      <div className="mt-3">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#181c1d]">
+          Matched factors
+        </p>
+        <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed text-[#3e494a]">
+          {item.matchedFactors.map((factor) => (
+            <li key={factor}>{factor}</li>
+          ))}
+        </ul>
+      </div>
+    </article>
+  );
+}
+
+export function BlueprintResultView({
+  blueprint,
+  isLoading,
+  isStale,
+  errorMessage,
+  entryContext,
+  onRetry,
+  onEditStep,
+  headingRef,
+}: BlueprintResultViewProps) {
+  const [copied, setCopied] = useState(false);
+  const [demoName, setDemoName] = useState("");
+  const [demoEmail, setDemoEmail] = useState("");
+  const [demoCompany, setDemoCompany] = useState("");
+  const [demoNote, setDemoNote] = useState("");
+  const [demoSubmitting, setDemoSubmitting] = useState(false);
+  const [demoError, setDemoError] = useState<string | undefined>();
+  const [demoFieldErrors, setDemoFieldErrors] = useState<
+    Record<string, string[]>
+  >({});
+  const [demoReceipt, setDemoReceipt] = useState<DemoInquiryReceipt | null>(
+    null
+  );
+
+  const canExport = Boolean(blueprint && !isLoading && !isStale);
+
+  function triggerDownload(content: string, filename: string, mimeType: string) {
+    if (!canExport) return;
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleDownloadMarkdown() {
+    if (!blueprint || !canExport) return;
+    const dateSlug = blueprint.generatedAtIso.slice(0, 10);
+    triggerDownload(
+      formatBlueprintMarkdown(blueprint),
+      `cynbit-blueprint-brief-${dateSlug}.md`,
+      "text/markdown;charset=utf-8"
+    );
+  }
+
+  function handleDownloadJson() {
+    if (!blueprint || !canExport) return;
+    const dateSlug = blueprint.generatedAtIso.slice(0, 10);
+    triggerDownload(
+      formatBlueprintJson(blueprint),
+      `cynbit-blueprint-brief-${dateSlug}.json`,
+      "application/json;charset=utf-8"
+    );
+  }
+
+  async function handleCopyMarkdown() {
+    if (!blueprint || !canExport) return;
+    try {
+      await navigator.clipboard.writeText(formatBlueprintMarkdown(blueprint));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  async function handleGuidedDemoSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!blueprint || isStale) return;
+
+    setDemoSubmitting(true);
+    setDemoError(undefined);
+    setDemoFieldErrors({});
+
+    const selectedOfferings: string[] = [];
+    if (blueprint.primaryRecommendation) {
+      selectedOfferings.push(blueprint.primaryRecommendation.name);
+    }
+    for (const item of blueprint.complementaryRecommendations) {
+      selectedOfferings.push(item.name);
+    }
+
+    try {
+      const response = await fetch("/api/blueprint/demo-inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "guided-discovery",
+          fullName: demoName,
+          email: demoEmail,
+          company: demoCompany || undefined,
+          message: demoNote || undefined,
+          entryContext,
+          selectedRecommendations: selectedOfferings.slice(0, 8),
+          blueprintSummary: blueprint.businessObjectiveSummary.slice(0, 750),
+        }),
+      });
+
+      const payload = await response.json();
+      if (!response.ok) {
+        setDemoError(
+          payload.error || "Please review the demo form validation errors."
+        );
+        setDemoFieldErrors(payload.fieldErrors ?? {});
+        return;
+      }
+
+      setDemoReceipt(payload.receipt);
+    } catch {
+      setDemoError(
+        "Unable to reach the local demonstration endpoint. Please retry."
+      );
+    } finally {
+      setDemoSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#774e00]">
+            Step 4 of 4 — Personalized Blueprint
+          </p>
+          <h3
+            ref={headingRef}
+            tabIndex={-1}
+            className="mt-1 font-[family-name:var(--font-plus-jakarta)] text-xl font-extrabold text-[#181c1d] focus:outline-none sm:text-2xl"
+          >
+            Your structured project brief &amp; recommendations
+          </h3>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onEditStep(1)}
+            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-[#bdc9ca] bg-white px-4 py-1.5 text-xs font-bold text-[#181c1d] transition hover:border-[#006067] hover:text-[#006067]"
+          >
+            Edit Objectives
+          </button>
+          <button
+            type="button"
+            onClick={() => onEditStep(2)}
+            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-[#bdc9ca] bg-white px-4 py-1.5 text-xs font-bold text-[#181c1d] transition hover:border-[#006067] hover:text-[#006067]"
+          >
+            Edit Adaptive Scope
+          </button>
+          <button
+            type="button"
+            onClick={() => onEditStep(3)}
+            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-[#bdc9ca] bg-white px-4 py-1.5 text-xs font-bold text-[#181c1d] transition hover:border-[#006067] hover:text-[#006067]"
+          >
+            Edit Constraints
+          </button>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-2xl border border-[#bdc9ca]/50 bg-[#f7fafa] p-8 text-center"
+        >
+          <RefreshCw className="mx-auto h-6 w-6 animate-spin text-[#006067]" />
+          <p className="mt-3 font-[family-name:var(--font-plus-jakarta)] text-base font-bold text-[#181c1d]">
+            Evaluating structured requirements...
+          </p>
+          <p className="mt-1 text-xs text-[#3e494a]">
+            Running deterministic Cynbit catalog rules on the server.
+          </p>
+        </div>
+      ) : null}
+
+      {!isLoading && errorMessage ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50 p-5"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+            <div className="space-y-3">
+              <p className="text-sm font-bold text-red-900">{errorMessage}</p>
+              <button
+                type="button"
+                onClick={onRetry}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-red-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-800"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry Blueprint Generation
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {!isLoading && isStale ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-[#774e00]/30 bg-[#ffddb3]/55 p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#774e00]" />
+              <div>
+                <p className="text-sm font-bold text-[#291800]">
+                  Your inputs changed — this previous blueprint is now outdated.
+                </p>
+                <p className="mt-0.5 text-xs text-[#291800]/85">
+                  Exports and display are paused until you regenerate with your
+                  latest selections.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#006067] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#007b83]"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Regenerate Blueprint
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {!isLoading && !isStale && blueprint ? (
+        <div className="space-y-6">
+          {/* Export Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#bdc9ca]/50 bg-[#f1f4f4] p-4">
+            <div className="space-y-0.5">
+              <span className="inline-flex items-center rounded-full bg-[#006067] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
+                {blueprint.status === "insufficient-information"
+                  ? "Needs Discovery Context"
+                  : `${blueprint.clarityAssessment} clarity`}
+              </span>
+              <p className="text-xs text-[#3e494a]">
+                Exports contain requirements &amp; recommendations only — zero
+                personal contact details.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleDownloadMarkdown}
+                disabled={!canExport}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-[#006067] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#007b83] disabled:opacity-50"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download .md
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadJson}
+                disabled={!canExport}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#006067] bg-white px-4 py-2 text-xs font-bold text-[#006067] transition hover:bg-[#006067]/5 disabled:opacity-50"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download .json
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyMarkdown}
+                disabled={!canExport}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-[#bdc9ca] bg-white px-4 py-2 text-xs font-bold text-[#181c1d] transition hover:border-[#006067] disabled:opacity-50"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                {copied ? "Copied Brief!" : "Copy Brief"}
+              </button>
+            </div>
+          </div>
+
+          {/* Objective Summary */}
+          <div className="rounded-2xl border border-[#bdc9ca]/50 bg-[#f7fafa] p-5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#774e00]">
+              Captured Business Objective
+            </h4>
+            <p className="mt-1.5 text-sm leading-relaxed font-medium text-[#181c1d]">
+              {blueprint.businessObjectiveSummary}
+            </p>
+          </div>
+
+          {/* Insufficient Info vs Ready Recommendations */}
+          {blueprint.status === "insufficient-information" ? (
+            <div className="rounded-2xl border border-[#774e00]/30 bg-[#ffddb3]/40 p-5">
+              <div className="flex items-start gap-3">
+                <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#774e00]" />
+                <div className="space-y-2">
+                  <h4 className="font-[family-name:var(--font-plus-jakarta)] text-base font-extrabold text-[#291800]">
+                    Not enough operational signal for a specific service match
+                  </h4>
+                  <p className="text-sm text-[#291800]/90">
+                    Rather than guessing an arbitrary service, this engine
+                    recommends clarifying the discovery questions below or
+                    selecting one concrete bottleneck in Step 1 or Step 2.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-[#181c1d]">
+                  Recommended Services &amp; Products
+                </h4>
+                <p className="text-[11px] text-[#3e494a]">
+                  {blueprint.scoreExplanationNote}
+                </p>
+              </div>
+
+              {blueprint.primaryRecommendation ? (
+                <RecommendationCard
+                  item={blueprint.primaryRecommendation}
+                  highlighted
+                />
+              ) : null}
+
+              {blueprint.complementaryRecommendations.length > 0 ? (
+                <div className="space-y-3">
+                  <h5 className="text-xs font-bold uppercase tracking-wider text-[#3e494a]">
+                    Complementary Offerings
+                  </h5>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {blueprint.complementaryRecommendations.map((item) => (
+                      <RecommendationCard key={item.id} item={item} />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          )}
+
+          {/* Suggested Scope & Captured Inputs */}
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-2xl border border-[#bdc9ca]/50 bg-white p-5">
+              <h4 className="font-[family-name:var(--font-plus-jakarta)] text-base font-extrabold text-[#181c1d]">
+                Suggested Project Scope
+              </h4>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-[#3e494a]">
+                {blueprint.suggestedScope.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs font-semibold text-[#006067]">
+                Suggested Cynbit Delivery Alignment:{" "}
+                <span className="font-normal text-[#3e494a]">
+                  {blueprint.suggestedDeliveryPhases.join(" → ")}
+                </span>
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#bdc9ca]/50 bg-white p-5">
+              <h4 className="font-[family-name:var(--font-plus-jakarta)] text-base font-extrabold text-[#181c1d]">
+                Captured Requirements &amp; Constraints
+              </h4>
+              <dl className="mt-3 space-y-2 text-xs">
+                {blueprint.capturedRequirements.map((req) => (
+                  <div
+                    key={req.label}
+                    className="flex flex-col gap-0.5 border-b border-[#bdc9ca]/30 pb-1.5 sm:flex-row sm:justify-between sm:gap-3"
+                  >
+                    <dt className="font-bold text-[#181c1d]">{req.label}</dt>
+                    <dd className="text-[#3e494a] sm:text-right">{req.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+
+          {/* Assumptions & Open Questions */}
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-2xl bg-[#f1f4f4] p-5">
+              <h4 className="font-[family-name:var(--font-plus-jakarta)] text-sm font-extrabold text-[#181c1d]">
+                Assumptions &amp; Advisory Guardrails
+              </h4>
+              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-[#3e494a]">
+                {blueprint.assumptionsAndUnknowns.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+                <li>{blueprint.prototypeDisclaimer}</li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl bg-[#f1f4f4] p-5">
+              <h4 className="font-[family-name:var(--font-plus-jakarta)] text-sm font-extrabold text-[#181c1d]">
+                Unanswered Questions &amp; Recommended Next Steps
+              </h4>
+              {blueprint.openQuestions.length > 0 ? (
+                <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-[#3e494a]">
+                  {blueprint.openQuestions.map((question) => (
+                    <li key={question}>{question}</li>
+                  ))}
+                </ul>
+              ) : null}
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-xs font-medium text-[#006067]">
+                {blueprint.recommendedNextSteps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Optional Safe Demo Inquiry Preview */}
+          <div className="rounded-2xl border border-[#006067]/25 bg-white p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="inline-flex items-center rounded-full bg-[#ffddb3] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#291800]">
+                  Simulated Demo Only — Not Sent to Cynbit
+                </span>
+                <h4 className="mt-2 font-[family-name:var(--font-plus-jakarta)] text-base font-extrabold text-[#181c1d]">
+                  Optional: Preview Guided Inquiry Submission
+                </h4>
+                <p className="mt-0.5 text-xs text-[#3e494a]">
+                  Use fictional contact details to test server-side Zod
+                  validation. Nothing is saved or transmitted.
+                </p>
+              </div>
+            </div>
+
+            <form
+              onSubmit={handleGuidedDemoSubmit}
+              noValidate
+              className="mt-4 space-y-4"
+            >
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor="guided-demo-name"
+                    className="block text-xs font-bold text-[#181c1d]"
+                  >
+                    Full Name (fictional encouraged) *
+                  </label>
+                  <input
+                    id="guided-demo-name"
+                    type="text"
+                    required
+                    value={demoName}
+                    onChange={(e) => setDemoName(e.target.value)}
+                    placeholder="e.g. Alex Rivera (Demo)"
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdc9ca] bg-[#f7fafa] px-3.5 py-2 text-sm text-[#181c1d]"
+                  />
+                  {demoFieldErrors.fullName?.[0] ? (
+                    <p role="alert" className="mt-1 text-xs text-red-700">
+                      {demoFieldErrors.fullName[0]}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="guided-demo-email"
+                    className="block text-xs font-bold text-[#181c1d]"
+                  >
+                    Demo Email Address *
+                  </label>
+                  <input
+                    id="guided-demo-email"
+                    type="email"
+                    required
+                    value={demoEmail}
+                    onChange={(e) => setDemoEmail(e.target.value)}
+                    placeholder="alex.demo@example.com"
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdc9ca] bg-[#f7fafa] px-3.5 py-2 text-sm text-[#181c1d]"
+                  />
+                  {demoFieldErrors.email?.[0] ? (
+                    <p role="alert" className="mt-1 text-xs text-red-700">
+                      {demoFieldErrors.email[0]}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="guided-demo-company"
+                    className="block text-xs font-bold text-[#181c1d]"
+                  >
+                    Organization (Optional)
+                  </label>
+                  <input
+                    id="guided-demo-company"
+                    type="text"
+                    value={demoCompany}
+                    onChange={(e) => setDemoCompany(e.target.value)}
+                    placeholder="Sample Org Ltd"
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdc9ca] bg-[#f7fafa] px-3.5 py-2 text-sm text-[#181c1d]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="guided-demo-note"
+                  className="block text-xs font-bold text-[#181c1d]"
+                >
+                  Optional Note to Attach
+                </label>
+                <input
+                  id="guided-demo-note"
+                  type="text"
+                  value={demoNote}
+                  onChange={(e) => setDemoNote(e.target.value)}
+                  placeholder="Optional handoff note for the simulated inquiry preview"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdc9ca] bg-[#f7fafa] px-3.5 py-2 text-sm text-[#181c1d]"
+                />
+              </div>
+
+              {demoError ? (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-800"
+                >
+                  {demoError}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={demoSubmitting}
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#006067] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#007b83] disabled:opacity-60"
+              >
+                <Send className="h-3.5 w-3.5" />
+                {demoSubmitting
+                  ? "Simulating..."
+                  : "Preview Simulated Demo Submission"}
+              </button>
+            </form>
+
+            {demoReceipt ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mt-4 rounded-2xl border border-[#006067]/30 bg-[#006067]/5 p-4 text-xs"
+              >
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#006067]" />
+                  <div className="space-y-1">
+                    <p className="font-bold text-[#181c1d]">
+                      Demo Receipt {demoReceipt.referenceId} (transmittedToCynbit:{" "}
+                      {String(demoReceipt.transmittedToCynbit)}, storedInDatabase:{" "}
+                      {String(demoReceipt.storedInDatabase)})
+                    </p>
+                    <p className="text-[#3e494a]">{demoReceipt.notice}</p>
+                    <p className="text-[#181c1d]">
+                      Attached offerings:{" "}
+                      {demoReceipt.payloadSummary.selectedOfferings.length > 0
+                        ? demoReceipt.payloadSummary.selectedOfferings.join(", ")
+                        : "Exploratory brief"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

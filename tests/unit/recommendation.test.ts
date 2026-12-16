@@ -38,7 +38,81 @@ describe("Deterministic Recommendation Engine", () => {
     expect(result.primaryRecommendation?.kind).toBe("service");
   });
 
-  it("recommends Full-Stack Development and Cloud Infrastructure for software and cloud needs", () => {
+  it("recommends Autonomous Agents, AI Voice Agents, and AI Stack Integration accurately", () => {
+    const voiceInput: DiscoveryInput = {
+      objectives: ["voice-support"],
+      industry: "healthcare",
+      maturity: "manual-spreadsheets",
+      adaptive: {
+        inquiryChannels: ["phone-voice"],
+        repetitiveVolume: "human-handoff-critical",
+      },
+      teamScale: "11-50",
+      timeline: "1-2-months",
+      priority: "speed-to-pilot",
+      clarity: "goal-known-need-options",
+    };
+    const voiceResult = generateBlueprint(voiceInput, FIXED_TIME);
+    expect(voiceResult.primaryRecommendation?.id).toBe("ai-voice-agents");
+    expect(
+      voiceResult.assumptionsAndUnknowns.some((a) =>
+        a.includes("Human escalation")
+      )
+    ).toBe(true);
+
+    const leadInput: DiscoveryInput = {
+      objectives: ["lead-automation"],
+      industry: "professional-services",
+      maturity: "growing-saas-stack",
+      adaptive: {
+        inquiryChannels: ["web-chat", "email-forms"],
+        repetitiveVolume: "high-repetitive",
+      },
+      teamScale: "11-50",
+      timeline: "1-2-months",
+      priority: "eliminate-manual-work",
+      clarity: "goal-known-need-options",
+    };
+    const leadResult = generateBlueprint(leadInput, FIXED_TIME);
+    expect(leadResult.primaryRecommendation?.id).toBe("autonomous-agents");
+
+    const embedAiInput: DiscoveryInput = {
+      objectives: ["embed-ai"],
+      industry: "saas-technology",
+      maturity: "growing-saas-stack",
+      adaptive: {
+        workflowBottleneck: "product-ai-feature",
+        existingWorkspaceTools: "custom-saas",
+      },
+      teamScale: "51-200",
+      timeline: "3-6-months",
+      priority: "speed-to-pilot",
+      clarity: "clear-scope",
+    };
+    const embedResult = generateBlueprint(embedAiInput, FIXED_TIME);
+    expect(embedResult.primaryRecommendation?.id).toBe("ai-stack-integration");
+  });
+
+  it("recommends Cynbit Studio for EdTech career & coding assessment requirements", () => {
+    const edtechInput: DiscoveryInput = {
+      objectives: ["career-skill-platform"],
+      industry: "education-edtech",
+      maturity: "idea-early",
+      adaptive: {
+        learningScope: "adaptive-coding-assessments",
+      },
+      teamScale: "51-200",
+      timeline: "1-2-months",
+      priority: "product-over-custom",
+      clarity: "goal-known-need-options",
+    };
+
+    const result = generateBlueprint(edtechInput, FIXED_TIME);
+    expect(result.primaryRecommendation?.id).toBe("cynbit-studio");
+    expect(result.primaryRecommendation?.kind).toBe("product");
+  });
+
+  it("recommends Full-Stack Development, Cloud Infrastructure, and Growth Engineering accurately", () => {
     const webAppInput: DiscoveryInput = {
       objectives: ["build-platform"],
       industry: "saas-technology",
@@ -77,6 +151,42 @@ describe("Deterministic Recommendation Engine", () => {
     expect(
       cloudResult.complementaryRecommendations.map((r) => r.id)
     ).toContain("backend-systems");
+
+    const growthInput: DiscoveryInput = {
+      objectives: ["search-conversion"],
+      industry: "saas-technology",
+      maturity: "growing-saas-stack",
+      adaptive: {
+        growthFocus: "organic-technical-seo",
+      },
+      teamScale: "1-10",
+      timeline: "1-2-months",
+      priority: "speed-to-pilot",
+      clarity: "goal-known-need-options",
+    };
+    const growthResult = generateBlueprint(growthInput, FIXED_TIME);
+    expect(growthResult.primaryRecommendation?.id).toBe("technical-seo");
+  });
+
+  it("supports exploratory pain-area fallback when Step 1 objective is Not sure yet", () => {
+    const exploratoryPainInput: DiscoveryInput = {
+      objectives: ["unsure"],
+      industry: "not-sure",
+      maturity: "not-sure",
+      adaptive: {
+        primaryPainArea: "too-much-manual-work",
+      },
+      teamScale: "11-50",
+      timeline: "exploratory",
+      priority: "eliminate-manual-work",
+      clarity: "early-idea",
+    };
+
+    const result = generateBlueprint(exploratoryPainInput, FIXED_TIME);
+    expect(result.status).toBe("ready");
+    expect(result.clarityAssessment).toBe("exploratory");
+    expect(result.primaryRecommendation?.id).toBe("llm-automation");
+    expect(result.primaryRecommendation?.tier).toBe("exploratory");
   });
 
   it("returns insufficient-information instead of forcing a match when signal is too sparse", () => {

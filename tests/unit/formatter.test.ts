@@ -31,7 +31,6 @@ describe("Blueprint Formatter & Exports", () => {
     expect(md).toContain("LLM Automation");
     expect(md).toContain("Captured Requirements & Constraints");
     expect(md).toContain("Assumptions & Open Questions");
-    // Ensure user-entered markdown characters were neutralized
     expect(md).toContain("\\# Injected Heading");
     expect(md).not.toContain("fullName");
     expect(md).not.toContain("@example.com");
@@ -40,6 +39,30 @@ describe("Blueprint Formatter & Exports", () => {
     const parsed = JSON.parse(jsonText);
     expect(parsed.piiIncluded).toBe(false);
     expect(parsed.blueprint.primaryRecommendation.id).toBe("llm-automation");
+  });
+
+  it("handles insufficient-information blueprints cleanly in both Markdown and JSON", () => {
+    const sparse = generateBlueprint(
+      {
+        objectives: ["unsure"],
+        industry: "not-sure",
+        maturity: "not-sure",
+        adaptive: { primaryPainArea: "not-sure" },
+        teamScale: "not-sure",
+        timeline: "flexible-unsure",
+        priority: "balanced-unsure",
+        clarity: "early-idea",
+      },
+      "2026-12-16T10:00:00.000Z"
+    );
+
+    const md = formatBlueprintMarkdown(sparse);
+    expect(md).toContain("Insufficient operational signal");
+    expect(md).toContain("Status: insufficient-information");
+
+    const parsed = JSON.parse(formatBlueprintJson(sparse));
+    expect(parsed.blueprint.status).toBe("insufficient-information");
+    expect(parsed.blueprint.primaryRecommendation).toBeNull();
   });
 
   it("sanitizes newlines and markdown syntax cleanly", () => {

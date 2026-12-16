@@ -31,6 +31,13 @@ describe("Validation, URL Context Parsing & API Routes", () => {
     });
     expect(conflicting.entryContext?.id).toBe("autonomous-agents");
     expect(conflicting.warnings[0]).toContain("prioritizing");
+
+    const trackConflict = parseBlueprintSearchParams({
+      service: "autonomous-agents",
+      track: "custom-it",
+    });
+    expect(trackConflict.entryContext?.id).toBe("autonomous-agents");
+    expect(trackConflict.warnings[0]).toContain("conflicts");
   });
 
   it("prunes incompatible adaptive Step 2 fields when goals change", () => {
@@ -51,6 +58,55 @@ describe("Validation, URL Context Parsing & API Routes", () => {
     expect(pruned.propertyScope).toBe("multi-unit-rent-tracking");
     expect(pruned.workflowBottleneck).toBeUndefined();
     expect(pruned.reputationScope).toBeUndefined();
+  });
+
+  it("accepts valid discovery payloads on POST /api/blueprint/recommend and rejects invalid bounds", async () => {
+    const validReq = new Request("http://localhost/api/blueprint/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        objectives: ["document-processing"],
+        industry: "fintech-financial",
+        maturity: "manual-spreadsheets",
+        adaptive: { workflowBottleneck: "pdfs-invoices-forms" },
+        teamScale: "11-50",
+        timeline: "1-2-months",
+        priority: "eliminate-manual-work",
+        clarity: "goal-known-need-options",
+      }),
+    });
+    const validRes = await postRecommend(validReq);
+    const validJson = await validRes.json();
+    expect(validRes.status).toBe(200);
+    expect(validJson.blueprint.primaryRecommendation.id).toBe("llm-automation");
+
+    const tooManyObjectivesReq = new Request(
+      "http://localhost/api/blueprint/recommend",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          objectives: [
+            "lead-automation",
+            "document-processing",
+            "voice-support",
+            "embed-ai",
+            "build-platform",
+          ],
+          industry: "saas-technology",
+          maturity: "growing-saas-stack",
+          adaptive: {},
+          teamScale: "11-50",
+          timeline: "1-2-months",
+          priority: "speed-to-pilot",
+          clarity: "goal-known-need-options",
+        }),
+      }
+    );
+    const tooManyRes = await postRecommend(tooManyObjectivesReq);
+    const tooManyJson = await tooManyRes.json();
+    expect(tooManyRes.status).toBe(400);
+    expect(tooManyJson.fieldErrors.objectives).toBeDefined();
   });
 
   it("rejects malformed JSON and invalid service/product IDs on POST /api/blueprint/recommend", async () => {
@@ -87,7 +143,18 @@ describe("Validation, URL Context Parsing & API Routes", () => {
     expect(invalidIdJson.fieldErrors["entryContext.id"]).toBeDefined();
   });
 
-  it("rejects invalid demo inquiries and enforces non-transmission flags on valid ones", async () => {
+  it("rejects invalid demo inquiries and enforces non-transmission flags in both quick and guided modes", async () => {
+    const malformedReq = new Request(
+      "http://localhost/api/blueprint/demo-inquiry",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "not-json",
+      }
+    );
+    const malformedRes = await postDemoInquiry(malformedReq);
+    expect(malformedRes.status).toBe(400);
+
     const badQuickReq = new Request(
       "http://localhost/api/blueprint/demo-inquiry",
       {
@@ -139,5 +206,26 @@ describe("Validation, URL Context Parsing & API Routes", () => {
     expect(validQuickJson.receipt.payloadSummary.originatingContext).toContain(
       "TenantEase"
     );
+
+    const validGuidedReq = new Request(
+      "http://localhost/api/blueprint/demo-inquiry",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "guided-discovery",
+          fullName: "Jordan Lee (Demo)",
+          email: "jordan.demo@example.com",
+          selectedRecommendations: ["Revio", "AI Stack Integration"],
+          blueprintSummary: "Multi-location sentiment sync",
+        }),
+      }
+    );
+    const validGuidedRes = await postDemoInquiry(validGuidedReq);
+    const validGuidedJson = await validGuidedRes.json();
+    expect(validGuidedRes.status).toBe(200);
+    expect(validGuidedJson.receipt.mode).toBe("guided-discovery");
+    expect(validGuidedJson.receipt.transmittedToCynbit).toBe(false);
+    expect(validGuidedJson.receipt.storedInDatabase).toBe(false);
   });
 });

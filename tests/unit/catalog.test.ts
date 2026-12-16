@@ -15,6 +15,10 @@ describe("Foundation Catalog & Health Endpoint", () => {
         "backend-systems",
         "cloud-infrastructure",
         "legacy-migration",
+        "technical-seo",
+        "crm-automation",
+        "funnel-optimization",
+        "performance-ads",
       ])
     );
     expect(CYNBIT_SERVICES).toHaveLength(12);
@@ -23,6 +27,24 @@ describe("Foundation Catalog & Health Endpoint", () => {
   it("contains Cynbit Studio, TenantEase, and Revio in the product catalog", () => {
     const productIds = CYNBIT_PRODUCTS.map((item) => item.id);
     expect(productIds).toEqual(["cynbit-studio", "tenantease", "revio"]);
+  });
+
+  it("contains no invented pricing, currency amounts, or SLA guarantees in catalog text", () => {
+    const combinedStrings = [
+      ...CYNBIT_SERVICES.flatMap((s) => [s.name, s.summary, ...s.idealFor]),
+      ...CYNBIT_PRODUCTS.flatMap((p) => [
+        p.name,
+        p.tagline,
+        p.summary,
+        ...p.keyCapabilities,
+      ]),
+    ];
+
+    for (const text of combinedStrings) {
+      expect(text).not.toMatch(/[$₹€£]/);
+      expect(text.toLowerCase()).not.toContain("guaranteed");
+      expect(text.toLowerCase()).not.toContain("/month");
+    }
   });
 
   it("returns prototype health status from GET /api/health", async () => {

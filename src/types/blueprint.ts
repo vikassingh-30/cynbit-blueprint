@@ -222,6 +222,86 @@ export interface RecommendationItem {
   suggestedScopeItems: string[];
 }
 
+export type RequirementFieldStatus = "answered" | "unknown" | "unanswered";
+
+export interface RequirementSummaryItem {
+  id: string;
+  label: string;
+  value: string;
+  status: RequirementFieldStatus;
+  editStep: 1 | 2 | 3;
+}
+
+export interface RequirementCompletenessSummary {
+  answeredCount: number;
+  explicitlyUnknownCount: number;
+  unansweredCount: number;
+  totalRelevantCount: number;
+  completenessPercent: number;
+  completenessLabel: string;
+  disclaimer: string;
+  items: RequirementSummaryItem[];
+  missingOrUnknownHighlights: string[];
+}
+
+export interface ArchitectureNode {
+  id: string;
+  title: string;
+  stageLabel: string;
+  role: string;
+  purpose: string;
+  relevantRequirement: string;
+  dependencies: string[];
+  assumptions: string[];
+  conditionalReason?: string;
+}
+
+export interface ConceptualArchitecture {
+  isReady: boolean;
+  label: string;
+  solutionFamily: string;
+  title: string;
+  summary: string;
+  unavailableReason?: string;
+  nodes: ArchitectureNode[];
+  linearFlowSummary: string;
+}
+
+export interface RoadmapStage {
+  stageNumber: number;
+  title: string;
+  focus: string;
+  keyTasks: string[];
+  dependencies: string[];
+}
+
+export interface ImplementationRoadmap {
+  disclaimer: string;
+  projectTrackSummary: string;
+  stages: RoadmapStage[];
+}
+
+export interface ImpactEstimatorInputs {
+  employees: number;
+  hoursPerDay: number;
+  workingDaysPerMonth: number;
+  hourlyLaborCost: number;
+  assumedReductionPercent: number;
+}
+
+export interface ImpactEstimatorResult {
+  valid: boolean;
+  error?: string;
+  currentMonthlyHours: number;
+  monthlyHoursRecovered: number;
+  annualHoursRecovered: number;
+  remainingMonthlyHours: number;
+  monthlyCapacityValue: number;
+  annualCapacityValue: number;
+  reductionPercent: number;
+  disclaimer: string;
+}
+
 export interface StructuredBlueprint {
   status: "ready" | "insufficient-information";
   generatedAtIso: string;
@@ -238,6 +318,9 @@ export interface StructuredBlueprint {
   openQuestions: string[];
   suggestedDeliveryPhases: string[];
   recommendedNextSteps: string[];
+  architecture: ConceptualArchitecture;
+  roadmap: ImplementationRoadmap;
+  impactEstimatorRelevant: boolean;
 }
 
 export interface DemoInquiryInput {

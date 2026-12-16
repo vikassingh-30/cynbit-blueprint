@@ -10,6 +10,9 @@ import {
   TEAM_SCALE_OPTIONS,
   TIMELINE_OPTIONS,
 } from "@/data/catalog";
+import { projectSolutionArchitecture } from "@/lib/blueprint/architecture";
+import { isAutomationEstimatorRelevant } from "@/lib/blueprint/estimator";
+import { generateImplementationRoadmap } from "@/lib/blueprint/roadmap";
 import {
   getActiveAdaptiveGroups,
   pruneAdaptiveSignals,
@@ -298,6 +301,19 @@ export function generateBlueprint(
         "Return to Step 1 or Step 2 to select at least one primary pain area or business goal and regenerate.",
         "Alternatively, download this discovery checklist or share your initial context via Quick Inquiry.",
       ],
+      architecture: projectSolutionArchitecture(
+        input,
+        null,
+        [],
+        "insufficient-information"
+      ),
+      roadmap: generateImplementationRoadmap(
+        input,
+        null,
+        [],
+        "insufficient-information"
+      ),
+      impactEstimatorRelevant: false,
     };
   }
 
@@ -1289,5 +1305,22 @@ export function generateBlueprint(
     openQuestions: Array.from(new Set(openQuestions)).slice(0, 5),
     suggestedDeliveryPhases,
     recommendedNextSteps,
+    architecture: projectSolutionArchitecture(
+      input,
+      primaryRecommendation,
+      complementaryRecommendations,
+      "ready"
+    ),
+    roadmap: generateImplementationRoadmap(
+      input,
+      primaryRecommendation,
+      complementaryRecommendations,
+      "ready"
+    ),
+    impactEstimatorRelevant: isAutomationEstimatorRelevant(
+      input,
+      primaryRecommendation,
+      complementaryRecommendations
+    ),
   };
 }

@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import {
   AlertCircle,
   BookmarkCheck,
   Compass,
+  PlayCircle,
   RotateCcw,
   Sparkles,
   X,
@@ -41,12 +43,29 @@ import type {
   ParsedUrlContext,
   StructuredBlueprint,
 } from "@/types/blueprint";
-import { BlueprintResultView } from "./BlueprintResultView";
 import { DiscoveryStep1 } from "./DiscoveryStep1";
-import { DiscoveryStep2 } from "./DiscoveryStep2";
-import { DiscoveryStep3 } from "./DiscoveryStep3";
 import { LiveSummaryPanel } from "./LiveSummaryPanel";
-import { QuickInquiryForm } from "./QuickInquiryForm";
+import { useMotionPreference } from "./MotionProvider";
+
+const DiscoveryStep2 = dynamic(
+  () => import("./DiscoveryStep2").then((mod) => mod.DiscoveryStep2),
+  { ssr: false }
+);
+const DiscoveryStep3 = dynamic(
+  () => import("./DiscoveryStep3").then((mod) => mod.DiscoveryStep3),
+  { ssr: false }
+);
+const BlueprintResultView = dynamic(
+  () => import("./BlueprintResultView").then((mod) => mod.BlueprintResultView),
+  { ssr: false }
+);
+const QuickInquiryForm = dynamic(() =>
+  import("./QuickInquiryForm").then((mod) => mod.QuickInquiryForm)
+);
+const ReviewerTour = dynamic(
+  () => import("./ReviewerTour").then((mod) => mod.ReviewerTour),
+  { ssr: false }
+);
 
 interface BlueprintWorkspaceProps {
   initialContext: ParsedUrlContext;
@@ -89,6 +108,7 @@ function getDraftSnapshot(): SavedDiscoveryDraft | null {
 export function BlueprintWorkspace({
   initialContext,
 }: BlueprintWorkspaceProps) {
+  const { prefersReducedMotion } = useMotionPreference();
   const [mode, setMode] = useState<BlueprintMode>(initialContext.mode);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [stepDirection, setStepDirection] = useState<"forward" | "backward">(
@@ -111,6 +131,8 @@ export function BlueprintWorkspace({
   );
   const [saveDraftOptIn, setSaveDraftOptIn] = useState(false);
   const [draftBannerDismissed, setDraftBannerDismissed] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStepIndex, setTourStepIndex] = useState(0);
 
   const savedDraft = useSyncExternalStore(
     subscribeToDraftStore,
@@ -142,12 +164,24 @@ export function BlueprintWorkspace({
     blueprint !== null && blueprintFingerprint !== currentFingerprint;
 
   function focusStepHeading(targetStep: 1 | 2 | 3 | 4) {
-    window.requestAnimationFrame(() => {
-      if (targetStep === 1) step1HeadingRef.current?.focus();
-      if (targetStep === 2) step2HeadingRef.current?.focus();
-      if (targetStep === 3) step3HeadingRef.current?.focus();
-      if (targetStep === 4) step4HeadingRef.current?.focus();
-    });
+    const attemptFocus = (triesRemaining: number) => {
+      const target =
+        targetStep === 1
+          ? step1HeadingRef.current
+          : targetStep === 2
+            ? step2HeadingRef.current
+            : targetStep === 3
+              ? step3HeadingRef.current
+              : step4HeadingRef.current;
+      if (target) {
+        target.focus();
+        return;
+      }
+      if (triesRemaining > 0) {
+        window.setTimeout(() => attemptFocus(triesRemaining - 1), 40);
+      }
+    };
+    window.requestAnimationFrame(() => attemptFocus(8));
   }
 
   function goToStep(targetStep: 1 | 2 | 3 | 4) {
@@ -424,6 +458,153 @@ export function BlueprintWorkspace({
     window.dispatchEvent(new Event("cb-draft-change"));
   }
 
+  function buildTourStepInput(targetIdx: number): DiscoveryInput {
+    const baseCtx: EntryContext = {
+      kind: "service",
+      id: "llm-automation",
+      label: "LLM Automation",
+    };
+    const base = createInitialDiscoveryInput(baseCtx);
+    if (targetIdx === 0) return base;
+
+    const withStep1: DiscoveryInput = {
+      ...base,
+      objectives: ["document-processing"],
+      industry: "fintech-financial",
+      maturity: "manual-spreadsheets",
+    };
+    if (targetIdx === 1) return withStep1;
+
+    const withStep2: DiscoveryInput = {
+      ...withStep1,
+      adaptive: {
+        workflowBottleneck: "pdfs-invoices-forms",
+        existingWorkspaceTools: "spreadsheets-email",
+      },
+    };
+    if (targetIdx === 2) return withStep2;
+
+    return {
+      ...withStep2,
+      teamScale: "11-50",
+      timeline: "1-2-months",
+      priority: "eliminate-manual-work",
+      clarity: "goal-known-need-options",
+      currentTech: "Shared inbox, invoice PDFs & spreadsheets",
+    };
+  }
+
+  function applyTourStep(targetIdx: number) {
+    setMode("guided");
+    setActiveScenarioId(null);
+    setUrlWarnings([]);
+    setStep1Error(undefined);
+    setStep3Error(undefined);
+    setTourOpen(true);
+    setTourStepIndex(targetIdx);
+
+    const nextInput = buildTourStepInput(targetIdx);
+    setInput(nextInput);
+
+    if (targetIdx === 0) {
+      setBlueprint(null);
+      setBlueprintFingerprint(null);
+      setStepDirection("backward");
+      setStep(1);
+      document
+        .getElementById("blueprint-builder")
+        ?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+      return;
+    }
+
+    if (targetIdx === 1) {
+      setStepDirection("forward");
+      setStep(1);
+      focusStepHeading(1);
+      return;
+    }
+
+    if (targetIdx === 2) {
+      setStepDirection("forward");
+      setStep(2);
+      focusStepHeading(2);
+      return;
+    }
+
+    if (targetIdx === 3) {
+      setStepDirection("forward");
+      setStep(3);
+      focusStepHeading(3);
+      return;
+    }
+
+    if (targetIdx === 4) {
+      void runRecommendationRequest(nextInput);
+      return;
+    }
+
+    if (targetIdx === 5) {
+      if (!blueprint) {
+        void runRecommendationRequest(nextInput);
+      } else {
+        setStep(4);
+      }
+      window.setTimeout(() => {
+        const archEl = document.getElementById("result-architecture");
+        archEl?.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+        });
+        const buttons = archEl?.querySelectorAll("button[aria-pressed]") ?? [];
+        for (const btn of buttons) {
+          if (btn.textContent?.includes("Human Review")) {
+            (btn as HTMLButtonElement).click();
+            break;
+          }
+        }
+      }, 150);
+      return;
+    }
+
+    if (targetIdx === 6) {
+      window.setTimeout(() => {
+        document
+          .getElementById("result-estimator")
+          ?.scrollIntoView({
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+          });
+      }, 100);
+    }
+  }
+
+  useEffect(() => {
+    const startFromHero = () => {
+      const base = createInitialDiscoveryInput({
+        kind: "service",
+        id: "llm-automation",
+        label: "LLM Automation",
+      });
+      setMode("guided");
+      setActiveScenarioId(null);
+      setUrlWarnings([]);
+      setStep1Error(undefined);
+      setStep3Error(undefined);
+      setBlueprint(null);
+      setBlueprintFingerprint(null);
+      setInput(base);
+      setStepDirection("backward");
+      setStep(1);
+      setTourStepIndex(0);
+      setTourOpen(true);
+      document
+        .getElementById("blueprint-builder")
+        ?.scrollIntoView({ behavior: "smooth" });
+    };
+    window.addEventListener("cb-start-reviewer-tour", startFromHero);
+    return () => {
+      window.removeEventListener("cb-start-reviewer-tour", startFromHero);
+    };
+  }, []);
+
   const contextSelectValue = input.entryContext
     ? `${input.entryContext.kind}:${input.entryContext.id}`
     : "";
@@ -477,7 +658,7 @@ export function BlueprintWorkspace({
               aria-controls="panel-guided"
               tabIndex={mode === "guided" ? 0 : -1}
               onClick={() => setMode("guided")}
-              className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition ${
+              className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-200 ${
                 mode === "guided"
                   ? "bg-[#006067] text-white shadow-xs"
                   : "text-[#3e494a] hover:text-[#181c1d]"
@@ -493,7 +674,7 @@ export function BlueprintWorkspace({
               aria-controls="panel-quick"
               tabIndex={mode === "quick" ? 0 : -1}
               onClick={() => setMode("quick")}
-              className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition ${
+              className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-200 ${
                 mode === "quick"
                   ? "bg-[#006067] text-white shadow-xs"
                   : "text-[#3e494a] hover:text-[#181c1d]"
@@ -695,14 +876,24 @@ export function BlueprintWorkspace({
                 </span>
               </label>
 
-              <button
-                type="button"
-                onClick={handleResetDiscovery}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#bdc9ca] bg-white px-2.5 py-1 text-[11px] font-bold text-[#3e494a] hover:border-[#006067] hover:text-[#181c1d]"
-              >
-                <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                Reset Discovery
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => applyTourStep(0)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#006067]/35 bg-[#e6f2f3]/65 px-2.5 py-1 text-[11px] font-bold text-[#00454a] transition hover:border-[#006067] hover:bg-[#e6f2f3]"
+                >
+                  <PlayCircle className="h-3 w-3 text-[#006067]" aria-hidden="true" />
+                  Explore a 90s Interactive Demo
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetDiscovery}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#bdc9ca] bg-white px-2.5 py-1 text-[11px] font-bold text-[#3e494a] hover:border-[#006067] hover:text-[#181c1d]"
+                >
+                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  Reset Discovery
+                </button>
+              </div>
             </div>
           </div>
 
@@ -710,7 +901,7 @@ export function BlueprintWorkspace({
           <div className="no-print space-y-2">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f1f4f4]">
               <div
-                className="h-full rounded-full bg-[#006067] transition-all duration-200"
+                className="h-full rounded-full bg-[#006067] transition-all duration-300 ease-out"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -872,6 +1063,16 @@ export function BlueprintWorkspace({
           />
         </div>
       )}
+
+      {tourOpen ? (
+        <ReviewerTour
+          isOpen={tourOpen}
+          stepIndex={tourStepIndex}
+          onNext={() => applyTourStep(Math.min(7, tourStepIndex + 1))}
+          onPrev={() => applyTourStep(Math.max(0, tourStepIndex - 1))}
+          onClose={() => setTourOpen(false)}
+        />
+      ) : null}
     </section>
   );
 }

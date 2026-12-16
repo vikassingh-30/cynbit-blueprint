@@ -281,17 +281,22 @@ export interface ImplementationRoadmap {
   stages: RoadmapStage[];
 }
 
+export type CurrencyCode = "INR" | "USD";
+
 export interface ImpactEstimatorInputs {
   employees: number;
   hoursPerDay: number;
   workingDaysPerMonth: number;
   hourlyLaborCost: number;
   assumedReductionPercent: number;
+  currency?: CurrencyCode;
 }
 
 export interface ImpactEstimatorResult {
   valid: boolean;
   error?: string;
+  currency: CurrencyCode;
+  hourlyLaborCost: number;
   currentMonthlyHours: number;
   monthlyHoursRecovered: number;
   annualHoursRecovered: number;

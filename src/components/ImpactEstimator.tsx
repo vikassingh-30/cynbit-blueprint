@@ -1,7 +1,9 @@
 "use client";
 
 import { Calculator } from "lucide-react";
+import { formatCapacityCurrency } from "@/lib/blueprint/estimator";
 import type {
+  CurrencyCode,
   ImpactEstimatorInputs,
   ImpactEstimatorResult,
 } from "@/types/blueprint";
@@ -17,12 +19,20 @@ export function ImpactEstimator({
   result,
   onChangeInputs,
 }: ImpactEstimatorProps) {
+  const activeCurrency: CurrencyCode =
+    inputs.currency === "USD" ? "USD" : "INR";
+
   function updateNumeric(
-    key: keyof ImpactEstimatorInputs,
+    key: Exclude<keyof ImpactEstimatorInputs, "currency">,
     rawValue: string
   ) {
     const parsed = rawValue === "" ? Number.NaN : Number(rawValue);
     onChangeInputs({ ...inputs, [key]: parsed });
+  }
+
+  function updateCurrency(nextCurrency: CurrencyCode) {
+    // Only updates the selected unit label; never silently converts the user's entered number.
+    onChangeInputs({ ...inputs, currency: nextCurrency });
   }
 
   const remainingPercent = result.valid
@@ -34,7 +44,7 @@ export function ImpactEstimator({
       aria-labelledby="impact-estimator-heading"
       className="rounded-2xl border border-[#006067]/25 bg-white p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded bg-[#ffddb3] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#291800]">
             <Calculator className="h-3 w-3" aria-hidden="true" />
@@ -50,6 +60,24 @@ export function ImpactEstimator({
             Explore illustrative capacity hours based on your own workload
             assumptions. Included only for automation-relevant blueprints.
           </p>
+        </div>
+
+        <div className="min-w-[160px]">
+          <label
+            htmlFor="est-currency"
+            className="block text-[11px] font-bold text-[#181c1d]"
+          >
+            Rate Currency Unit
+          </label>
+          <select
+            id="est-currency"
+            value={activeCurrency}
+            onChange={(e) => updateCurrency(e.target.value as CurrencyCode)}
+            className="mt-1 min-h-[38px] w-full rounded-xl border border-[#bdc9ca] bg-[#f7fafa] px-3 py-1.5 text-xs font-bold text-[#181c1d]"
+          >
+            <option value="INR">INR (₹) — Indian Rupee</option>
+            <option value="USD">USD ($) — US Dollar</option>
+          </select>
         </div>
       </div>
 
@@ -122,14 +150,14 @@ export function ImpactEstimator({
             htmlFor="est-hourly-cost"
             className="block text-xs font-bold text-[#181c1d]"
           >
-            Est. Hourly Labor Value ($)
+            Hourly Labor Rate ({activeCurrency})
           </label>
           <input
             id="est-hourly-cost"
             type="number"
             min={0}
-            max={1000}
-            step={1}
+            max={50000}
+            step={10}
             value={
               Number.isNaN(inputs.hourlyLaborCost) ? "" : inputs.hourlyLaborCost
             }
@@ -143,7 +171,11 @@ export function ImpactEstimator({
             htmlFor="est-reduction"
             className="block text-xs font-bold text-[#181c1d]"
           >
-            Assumed Reduction ({Number.isNaN(inputs.assumedReductionPercent) ? 0 : inputs.assumedReductionPercent}%)
+            Assumed Reduction (
+            {Number.isNaN(inputs.assumedReductionPercent)
+              ? 0
+              : inputs.assumedReductionPercent}
+            %)
           </label>
           <input
             id="est-reduction"
@@ -203,13 +235,21 @@ export function ImpactEstimator({
             </div>
             <div className="rounded-xl bg-[#ffddb3]/45 p-3.5">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#774e00]">
-                Illustrative Capacity Value
+                Illustrative Capacity Value ({result.currency})
               </span>
               <p className="mt-1 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-[#291800]">
-                ${result.monthlyCapacityValue.toLocaleString()}/mo
+                {formatCapacityCurrency(
+                  result.monthlyCapacityValue,
+                  result.currency
+                )}
+                /mo
               </p>
               <span className="text-[11px] text-[#291800]/80">
-                ${result.annualCapacityValue.toLocaleString()}/yr gross capacity
+                {formatCapacityCurrency(
+                  result.annualCapacityValue,
+                  result.currency
+                )}
+                /yr gross capacity
               </span>
             </div>
           </div>
@@ -231,7 +271,8 @@ export function ImpactEstimator({
             <div>
               <div className="flex justify-between text-[11px] text-[#3e494a]">
                 <span>
-                  Remaining ({remainingPercent}%) vs. Recovered ({result.reductionPercent}%)
+                  Remaining ({remainingPercent}%) vs. Recovered (
+                  {result.reductionPercent}%)
                 </span>
                 <span>
                   {result.remainingMonthlyHours} hrs remaining /{" "}

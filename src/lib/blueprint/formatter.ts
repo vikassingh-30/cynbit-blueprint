@@ -1,3 +1,4 @@
+import { formatCapacityCurrency } from "@/lib/blueprint/estimator";
 import type {
   ImpactEstimatorResult,
   RecommendationItem,
@@ -117,6 +118,9 @@ export function formatBlueprintMarkdown(
     );
     sections.push(
       `- **Remaining Manual Effort:** ${impactEstimate.remainingMonthlyHours} hrs/month`
+    );
+    sections.push(
+      `- **Illustrative Gross Capacity Value (${impactEstimate.currency}, at user-entered ${formatCapacityCurrency(impactEstimate.hourlyLaborCost, impactEstimate.currency)}/hr):** ${formatCapacityCurrency(impactEstimate.monthlyCapacityValue, impactEstimate.currency)}/month (${formatCapacityCurrency(impactEstimate.annualCapacityValue, impactEstimate.currency)}/year)`
     );
     sections.push("");
   }

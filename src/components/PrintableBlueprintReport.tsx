@@ -1,3 +1,4 @@
+import { formatCapacityCurrency } from "@/lib/blueprint/estimator";
 import type {
   ImpactEstimatorResult,
   StructuredBlueprint,
@@ -164,7 +165,13 @@ export function PrintableBlueprintReport({
             Reduction: {impactEstimate.reductionPercent}% | Monthly Hours
             Recovered: {impactEstimate.monthlyHoursRecovered} hrs/month (
             {impactEstimate.annualHoursRecovered} hrs/year) | Remaining Manual
-            Effort: {impactEstimate.remainingMonthlyHours} hrs/month
+            Effort: {impactEstimate.remainingMonthlyHours} hrs/month |
+            Illustrative Gross Capacity ({impactEstimate.currency}):{" "}
+            {formatCapacityCurrency(
+              impactEstimate.monthlyCapacityValue,
+              impactEstimate.currency
+            )}
+            /month
           </p>
           <p className="mt-1 text-[8pt] text-[#3e494a]">
             {impactEstimate.disclaimer}

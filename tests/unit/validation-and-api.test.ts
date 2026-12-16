@@ -228,4 +228,32 @@ describe("Validation, URL Context Parsing & API Routes", () => {
     expect(validGuidedJson.receipt.transmittedToCynbit).toBe(false);
     expect(validGuidedJson.receipt.storedInDatabase).toBe(false);
   });
+
+  it("rejects oversized request bodies exceeding 32 KB with HTTP 413 on recommend and demo-inquiry endpoints", async () => {
+    const oversizedPayload = JSON.stringify({
+      padding: "x".repeat(34_000),
+    });
+
+    const recommendOversizedReq = new Request(
+      "http://localhost/api/blueprint/recommend",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: oversizedPayload,
+      }
+    );
+    const recommendOversizedRes = await postRecommend(recommendOversizedReq);
+    expect(recommendOversizedRes.status).toBe(413);
+
+    const inquiryOversizedReq = new Request(
+      "http://localhost/api/blueprint/demo-inquiry",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: oversizedPayload,
+      }
+    );
+    const inquiryOversizedRes = await postDemoInquiry(inquiryOversizedReq);
+    expect(inquiryOversizedRes.status).toBe(413);
+  });
 });

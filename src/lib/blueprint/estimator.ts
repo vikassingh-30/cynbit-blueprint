@@ -1,4 +1,5 @@
 import type {
+  CurrencyCode,
   DiscoveryInput,
   ImpactEstimatorInputs,
   ImpactEstimatorResult,
@@ -19,9 +20,9 @@ const AUTOMATION_OFFERINGS = new Set([
   "llm-automation",
   "ai-voice-agents",
   "ai-stack-integration",
-  "crm-automation",
   "tenantease",
   "revio",
+  "crm-automation",
 ]);
 
 /**
@@ -43,16 +44,33 @@ export const DEFAULT_IMPACT_ESTIMATOR_INPUTS: ImpactEstimatorInputs = {
   employees: 5,
   hoursPerDay: 1.5,
   workingDaysPerMonth: 22,
-  hourlyLaborCost: 25,
+  hourlyLaborCost: 500,
   assumedReductionPercent: 45,
+  currency: "INR",
 };
 
 const ESTIMATOR_DISCLAIMER =
-  "Illustrative capacity calculation derived strictly from your entered assumptions. Recovered capacity hours do not automatically equal realized cash savings, and ROI is not estimated because implementation and operating costs are not included.";
+  "Illustrative capacity calculation derived strictly from your entered assumptions. Recovered capacity hours do not automatically equal realized cash savings, and ROI is not estimated because implementation and operating costs are not included. Switching currency updates only the unit label without converting your entered hourly rate.";
+
+export function formatCapacityCurrency(
+  amount: number,
+  currency: CurrencyCode
+): string {
+  const formatted =
+    currency === "INR"
+      ? new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(
+          amount
+        )
+      : new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(
+          amount
+        );
+  return currency === "INR" ? `₹${formatted} INR` : `$${formatted} USD`;
+}
 
 export function calculateAutomationImpact(
   inputs: ImpactEstimatorInputs
 ): ImpactEstimatorResult {
+  const currency: CurrencyCode = inputs.currency === "USD" ? "USD" : "INR";
   const {
     employees,
     hoursPerDay,
@@ -61,6 +79,21 @@ export function calculateAutomationImpact(
     assumedReductionPercent,
   } = inputs;
 
+  const invalidResult = (error: string): ImpactEstimatorResult => ({
+    valid: false,
+    error,
+    currency,
+    hourlyLaborCost: Number.isFinite(hourlyLaborCost) ? hourlyLaborCost : 0,
+    currentMonthlyHours: 0,
+    monthlyHoursRecovered: 0,
+    annualHoursRecovered: 0,
+    remainingMonthlyHours: 0,
+    monthlyCapacityValue: 0,
+    annualCapacityValue: 0,
+    reductionPercent: 0,
+    disclaimer: ESTIMATOR_DISCLAIMER,
+  });
+
   if (
     !Number.isFinite(employees) ||
     !Number.isFinite(hoursPerDay) ||
@@ -68,93 +101,33 @@ export function calculateAutomationImpact(
     !Number.isFinite(hourlyLaborCost) ||
     !Number.isFinite(assumedReductionPercent)
   ) {
-    return {
-      valid: false,
-      error: "All estimator inputs must be valid numbers.",
-      currentMonthlyHours: 0,
-      monthlyHoursRecovered: 0,
-      annualHoursRecovered: 0,
-      remainingMonthlyHours: 0,
-      monthlyCapacityValue: 0,
-      annualCapacityValue: 0,
-      reductionPercent: 0,
-      disclaimer: ESTIMATOR_DISCLAIMER,
-    };
+    return invalidResult("All estimator inputs must be valid numbers.");
   }
 
   if (employees < 1 || employees > 10000) {
-    return {
-      valid: false,
-      error: "Team operators must be between 1 and 10,000.",
-      currentMonthlyHours: 0,
-      monthlyHoursRecovered: 0,
-      annualHoursRecovered: 0,
-      remainingMonthlyHours: 0,
-      monthlyCapacityValue: 0,
-      annualCapacityValue: 0,
-      reductionPercent: 0,
-      disclaimer: ESTIMATOR_DISCLAIMER,
-    };
+    return invalidResult("Team operators must be between 1 and 10,000.");
   }
 
   if (hoursPerDay <= 0 || hoursPerDay > 16) {
-    return {
-      valid: false,
-      error: "Manual hours per day must be greater than 0 and at most 16.",
-      currentMonthlyHours: 0,
-      monthlyHoursRecovered: 0,
-      annualHoursRecovered: 0,
-      remainingMonthlyHours: 0,
-      monthlyCapacityValue: 0,
-      annualCapacityValue: 0,
-      reductionPercent: 0,
-      disclaimer: ESTIMATOR_DISCLAIMER,
-    };
+    return invalidResult(
+      "Manual hours per day must be greater than 0 and at most 16."
+    );
   }
 
   if (workingDaysPerMonth < 1 || workingDaysPerMonth > 31) {
-    return {
-      valid: false,
-      error: "Working days per month must be between 1 and 31.",
-      currentMonthlyHours: 0,
-      monthlyHoursRecovered: 0,
-      annualHoursRecovered: 0,
-      remainingMonthlyHours: 0,
-      monthlyCapacityValue: 0,
-      annualCapacityValue: 0,
-      reductionPercent: 0,
-      disclaimer: ESTIMATOR_DISCLAIMER,
-    };
+    return invalidResult("Working days per month must be between 1 and 31.");
   }
 
-  if (hourlyLaborCost < 0 || hourlyLaborCost > 1000) {
-    return {
-      valid: false,
-      error: "Estimated hourly labor cost must be between 0 and 1,000.",
-      currentMonthlyHours: 0,
-      monthlyHoursRecovered: 0,
-      annualHoursRecovered: 0,
-      remainingMonthlyHours: 0,
-      monthlyCapacityValue: 0,
-      annualCapacityValue: 0,
-      reductionPercent: 0,
-      disclaimer: ESTIMATOR_DISCLAIMER,
-    };
+  if (hourlyLaborCost < 0 || hourlyLaborCost > 50000) {
+    return invalidResult(
+      `Estimated hourly labor cost must be between 0 and 50,000 ${currency}.`
+    );
   }
 
   if (assumedReductionPercent < 5 || assumedReductionPercent > 90) {
-    return {
-      valid: false,
-      error: "Assumed workload reduction must be between 5% and 90%.",
-      currentMonthlyHours: 0,
-      monthlyHoursRecovered: 0,
-      annualHoursRecovered: 0,
-      remainingMonthlyHours: 0,
-      monthlyCapacityValue: 0,
-      annualCapacityValue: 0,
-      reductionPercent: 0,
-      disclaimer: ESTIMATOR_DISCLAIMER,
-    };
+    return invalidResult(
+      "Assumed workload reduction must be between 5% and 90%."
+    );
   }
 
   const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -175,6 +148,8 @@ export function calculateAutomationImpact(
 
   return {
     valid: true,
+    currency,
+    hourlyLaborCost,
     currentMonthlyHours,
     monthlyHoursRecovered,
     annualHoursRecovered,

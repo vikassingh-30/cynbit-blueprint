@@ -271,36 +271,76 @@ export default function EvaluationPage() {
           <div className="mt-6 rounded-2xl bg-[#f1f4f4] p-5 text-xs text-[#3e494a]">
             <div className="flex items-start gap-2.5">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#006067]" aria-hidden="true" />
-              <div className="space-y-1.5">
-                <p className="font-bold text-[#181c1d]">
-                  Documented Limitations of the Rule-Based Recommendation Engine
-                </p>
-                <ul className="list-disc space-y-1 pl-4">
-                  <li>
-                    <strong>Broad objective sub-weights:</strong> Under multi-service
-                    broad objectives (such as <code>search-conversion</code> or{" "}
-                    <code>scale-cloud</code>), higher base objective weights on{" "}
-                    <code>technical-seo</code> (+40) and{" "}
-                    <code>cloud-infrastructure</code> (+44) can push{" "}
-                    <code>performance-ads</code> (Scenario 14, ranked #3 behind{" "}
-                    <code>crm-automation</code> and <code>technical-seo</code>)
-                    or <code>backend-systems</code> (Scenario 9, ranked #2)
-                    below Top-1 unless a matching originating context parameter
-                    is also supplied.
-                  </li>
-                  <li>
-                    <strong>No semantic free-text parsing:</strong> By design
-                    (to stay deterministic and avoid ungrounded LLM claims),
-                    optional free-text <code>projectNotes</code> are preserved
-                    verbatim in the brief rather than altering scores.
-                  </li>
-                  <li>
-                    <strong>Synthetic benchmark scope:</strong> These 24
-                    scenarios evaluate deterministic catalog alignment and
-                    missing-signal guards; real customer conversion impact can
-                    only be measured in a controlled live pilot.
-                  </li>
-                </ul>
+              <div className="space-y-3">
+                <div>
+                  <p className="font-bold text-[#181c1d]">
+                    Documented Limitations of the Rule-Based Recommendation Engine
+                  </p>
+                  <ul className="mt-1 list-disc space-y-1 pl-4">
+                    <li>
+                      <strong>Broad objective sub-weights:</strong> Under multi-service
+                      broad objectives (such as <code>search-conversion</code> or{" "}
+                      <code>scale-cloud</code>), higher base objective weights on{" "}
+                      <code>technical-seo</code> (+40) and{" "}
+                      <code>cloud-infrastructure</code> (+44) can push{" "}
+                      <code>performance-ads</code> (Scenario 14, ranked #3 behind{" "}
+                      <code>crm-automation</code> and <code>technical-seo</code>)
+                      or <code>backend-systems</code> (Scenario 9, ranked #2)
+                      below Top-1 unless a matching originating context parameter
+                      is also supplied.
+                    </li>
+                    <li>
+                      <strong>No semantic free-text parsing:</strong> By design
+                      (to stay deterministic and avoid ungrounded LLM claims),
+                      optional free-text <code>projectNotes</code> are preserved
+                      verbatim in the brief rather than altering scores.
+                    </li>
+                    <li>
+                      <strong>Synthetic benchmark scope:</strong> These 24
+                      scenarios evaluate deterministic catalog alignment and
+                      missing-signal guards; real customer conversion impact can
+                      only be measured in a controlled live pilot.
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="grid gap-3 border-t border-[#bdc9ca]/55 pt-3 md:grid-cols-2">
+                  <div>
+                    <p className="font-bold text-[#181c1d]">
+                      Seven-Dimension Completeness Rubric &amp; Free-Text Tradeoff
+                    </p>
+                    <p className="mt-1 leading-relaxed">
+                      The <strong>14% vs. 78%</strong> comparison evaluates{" "}
+                      <strong>structured field capture</strong> across 7 core scoping
+                      dimensions (objectives, domain/industry, maturity, active
+                      adaptive signals, team scale, timeline, priority) — plus live
+                      clarity &amp; tech stack in the interactive summary. Because
+                      the existing <code>/contact</code> form has only one
+                      optional domain field (<code>industry</code> = 1/7 = 14%),
+                      its <code>message</code> textarea <em>can</em> capture rich
+                      project details in prose when a buyer already knows what to
+                      specify; Cynbit Blueprint prompts unprompted clarity without
+                      replacing free-text Quick Inquiry.
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-bold text-[#181c1d]">
+                      Scenario Agreement, Anticipated Benefits &amp; Lab Benchmarks
+                    </p>
+                    <p className="mt-1 leading-relaxed">
+                      <strong>Scenario agreement ≠ production accuracy:</strong>{" "}
+                      22/22 Top-1/Top-3 agreement and 24/24 status checks confirm
+                      locked synthetic expectations, whereas production relevance
+                      and anticipated downstream outcomes (shorter sales triage,
+                      higher discovery-call quality) are unmeasured hypotheses
+                      outside live usage. Lighthouse benchmarks (Desktop
+                      100/100/100/100; Mobile 97/100/100/100; CLS 0) reflect
+                      local production-build lab runs under Lighthouse 13.8.0
+                      simulated throttling and do not measure real-user Core Web
+                      Vitals or field INP.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

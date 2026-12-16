@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { DEMO_SCENARIOS } from "@/data/catalog";
 import { computeRequirementSummary } from "@/lib/blueprint/completeness";
 import {
+  DEFAULT_IMPACT_ESTIMATOR_INPUTS,
   calculateAutomationImpact,
+  formatCapacityCurrency,
   isAutomationEstimatorRelevant,
 } from "@/lib/blueprint/estimator";
 import { runScenarioEvaluation } from "@/lib/evaluation/runner";
@@ -193,6 +195,39 @@ describe("Phase 2.5 Blueprint Enhancements", () => {
     expect(report.top1MatchRatePercent).toBeGreaterThanOrEqual(90);
     expect(report.averageCompletenessPercent).toBeGreaterThan(
       report.baselineFormCompletenessPercent
+    );
+  });
+
+  it("defaults estimator currency to INR, formats currency units explicitly, and avoids silent FX conversion", () => {
+    expect(DEFAULT_IMPACT_ESTIMATOR_INPUTS.currency).toBe("INR");
+    expect(DEFAULT_IMPACT_ESTIMATOR_INPUTS.hourlyLaborCost).toBe(500);
+
+    const inrResult = calculateAutomationImpact({
+      employees: 5,
+      hoursPerDay: 1.5,
+      workingDaysPerMonth: 22,
+      hourlyLaborCost: 500,
+      assumedReductionPercent: 45,
+      currency: "INR",
+    });
+    expect(inrResult.valid).toBe(true);
+    expect(inrResult.currency).toBe("INR");
+    expect(inrResult.monthlyCapacityValue).toBe(37150);
+    expect(formatCapacityCurrency(82500, "INR")).toBe("₹82,500 INR");
+    expect(formatCapacityCurrency(1650, "USD")).toBe("$1,650 USD");
+
+    const usdSameNumericRate = calculateAutomationImpact({
+      employees: 5,
+      hoursPerDay: 1.5,
+      workingDaysPerMonth: 22,
+      hourlyLaborCost: 500,
+      assumedReductionPercent: 45,
+      currency: "USD",
+    });
+    expect(usdSameNumericRate.currency).toBe("USD");
+    expect(usdSameNumericRate.hourlyLaborCost).toBe(500);
+    expect(usdSameNumericRate.monthlyCapacityValue).toBe(
+      inrResult.monthlyCapacityValue
     );
   });
 });

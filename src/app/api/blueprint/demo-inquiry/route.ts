@@ -4,25 +4,16 @@ import {
   demoInquirySchema,
   formatZodValidationError,
 } from "@/lib/validation/blueprint";
+import { readBoundedJsonBody } from "@/lib/validation/http";
 import type { DemoInquiryReceipt } from "@/types/blueprint";
 
 export async function POST(request: Request) {
-  let rawBody: unknown;
-
-  try {
-    rawBody = await request.json();
-  } catch {
-    return NextResponse.json(
-      {
-        error: "Malformed JSON request body.",
-        fieldErrors: {},
-        formErrors: ["Request body must be valid JSON."],
-      },
-      { status: 400 }
-    );
+  const bodyResult = await readBoundedJsonBody(request);
+  if (!bodyResult.ok) {
+    return bodyResult.response;
   }
 
-  const parsed = demoInquirySchema.safeParse(rawBody);
+  const parsed = demoInquirySchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       formatZodValidationError(

@@ -66,7 +66,7 @@ function SummaryContent({
           className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#e6e9e9]"
         >
           <div
-            className="h-full rounded-full bg-[#006067] transition-all duration-200"
+            className="h-full rounded-full bg-[#006067] transition-all duration-300 ease-out"
             style={{ width: `${summary.completenessPercent}%` }}
           />
         </div>
@@ -162,7 +162,7 @@ export function LiveSummaryPanel(props: LiveSummaryPanelProps) {
       {/* Desktop Sticky Side Summary */}
       <aside
         aria-label="Live Blueprint summary"
-        className="hidden rounded-2xl border border-[#bdc9ca]/55 bg-[#f7fafa] p-5 lg:sticky lg:top-20 lg:block"
+        className="hidden rounded-2xl border border-[#bdc9ca]/55 bg-[#f7fafa] p-5 shadow-2xs lg:sticky lg:top-20 lg:block"
       >
         <div className="mb-3 flex items-center justify-between border-b border-[#bdc9ca]/35 pb-2.5">
           <div>

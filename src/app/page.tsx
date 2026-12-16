@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArchitecturalHero } from "@/components/ArchitecturalHero";
 import { BlueprintWorkspace } from "@/components/BlueprintWorkspace";
 import { ContextEntryStrip } from "@/components/ContextEntryStrip";
-import { HowItWorksSection } from "@/components/HowItWorksSection";
+import { InteractiveBentoShowcase } from "@/components/InteractiveBentoShowcase";
 import { Navbar } from "@/components/Navbar";
 import { parseBlueprintSearchParams } from "@/lib/validation/blueprint";
 
@@ -34,11 +34,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           initialContext={parsedContext}
         />
 
+        {/* Interactive Feature Showcase Bento */}
+        <InteractiveBentoShowcase />
+
         {/* Interactive Entry Context Demo */}
         <ContextEntryStrip />
-
-        {/* Concise Architecture Overview */}
-        <HowItWorksSection />
       </main>
 
       <footer className="no-print border-t border-[#bdc9ca]/40 bg-white px-4 py-6 text-center text-xs text-[#3e494a] sm:px-6">
@@ -54,7 +54,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             API Health
           </Link>{" "}
           •{" "}
-          <Link href="/evaluation" className="font-semibold text-[#006067] underline">
+          <Link href="/evaluation" prefetch={false} className="font-semibold text-[#006067] underline">
             Methodology &amp; Evaluation
           </Link>
         </p>

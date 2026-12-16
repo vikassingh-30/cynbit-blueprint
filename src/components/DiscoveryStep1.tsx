@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Bot,
   Building2,
@@ -95,9 +97,9 @@ export function DiscoveryStep1({
             return (
               <label
                 key={option.id}
-                className={`group flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 sm:p-4 ${
+                className={`group flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition duration-150 hover:-translate-y-0.5 active:scale-[0.99] has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 sm:p-4 ${
                   selected
-                    ? "border-[#006067] bg-[#006067]/5 ring-1 ring-[#006067]"
+                    ? "border-[#006067] bg-[#006067]/[0.06] shadow-xs ring-1 ring-[#006067]"
                     : "border-[#bdc9ca]/65 bg-[#f7fafa] hover:border-[#006067]/55 hover:bg-white"
                 }`}
               >
@@ -109,9 +111,9 @@ export function DiscoveryStep1({
                 />
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition ${
+                  className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-all duration-150 ${
                     selected
-                      ? "border-[#006067] bg-[#006067] text-white"
+                      ? "scale-105 border-[#006067] bg-[#006067] text-white"
                       : "border-[#bdc9ca]/70 bg-white text-[#006067] group-hover:border-[#006067]/50"
                   }`}
                 >
@@ -149,7 +151,7 @@ export function DiscoveryStep1({
             id="discovery-industry"
             value={input.industry}
             onChange={(e) => onChangeIndustry(e.target.value as IndustryId)}
-            className="mt-2 min-h-[44px] w-full rounded-xl border border-[#bdc9ca] bg-white px-3.5 py-2.5 text-sm text-[#181c1d]"
+            className="mt-2 min-h-[44px] w-full rounded-xl border border-[#bdc9ca] bg-white px-3.5 py-2.5 text-sm text-[#181c1d] transition focus:border-[#006067]"
           >
             {INDUSTRY_OPTIONS.map((option) => (
               <option key={option.id} value={option.id}>
@@ -190,9 +192,9 @@ export function DiscoveryStep1({
             return (
               <label
                 key={option.id}
-                className={`flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-2xl border p-3.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
+                className={`flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-2xl border p-3.5 transition duration-150 hover:-translate-y-0.5 has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
                   selected
-                    ? "border-[#006067] bg-[#006067]/5 ring-1 ring-[#006067]"
+                    ? "border-[#006067] bg-[#006067]/[0.06] ring-1 ring-[#006067]"
                     : "border-[#bdc9ca]/65 bg-[#f7fafa] hover:border-[#006067]/55 hover:bg-white"
                 }`}
               >
@@ -233,7 +235,7 @@ export function DiscoveryStep1({
         <button
           type="button"
           onClick={onContinue}
-          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#006067] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#007b83]"
+          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#006067] px-6 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#007b83]"
         >
           Continue to Adaptive Questions
         </button>

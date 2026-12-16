@@ -35,15 +35,25 @@ src/
 │   │   ├── health/route.ts                  # Lightweight health & catalog metadata endpoint
 │   │   ├── blueprint/recommend/route.ts     # Server-side Zod validation + deterministic engine
 │   │   └── blueprint/demo-inquiry/route.ts  # Safe simulated inquiry receipt, zero PII storage
-│   ├── globals.css                          # Cynbit-inspired Tailwind v4 theme tokens
-│   ├── layout.tsx                           # Root layout, Google fonts, persistent prototype banner
+│   ├── evaluation/page.tsx                  # Before/After comparison & 24-scenario evaluation
+│   ├── globals.css                          # Cynbit-inspired Tailwind v4 theme tokens & @media print
+│   ├── icon.svg                             # Prototype SVG icon
+│   ├── layout.tsx                           # Root layout, Google fonts, skip link & prototype banner
 │   └── page.tsx                             # Main Cynbit Blueprint entry experience
-├── components/                              # Modular UI (Discovery Wizard, Quick Form, Blueprint Preview)
+├── components/                              # Modular UI (ArchitecturalHero, LiveSummary, Wizard, ArchitectureDiagram, Roadmap, Estimator, PrintableReport, QuickInquiry)
 ├── data/
-│   └── catalog.ts                           # Grounded Cynbit service & product catalog + discovery options
+│   ├── catalog.ts                           # Grounded Cynbit service & product catalog + discovery options
+│   └── evaluation-scenarios.ts              # 24 fixed representative scenarios for evaluation
 ├── lib/
 │   ├── blueprint/
-│   │   └── formatter.ts                     # Structured Blueprint summary + .md / .json export builder
+│   │   ├── architecture.ts                  # Conditional conceptual solution architecture projector
+│   │   ├── completeness.ts                  # Live field completeness & unknown/unanswered tracker
+│   │   ├── draftStorage.ts                  # Opt-in 24h local draft persistence (no free-text/PII)
+│   │   ├── estimator.ts                     # Conditional automation capacity calculator
+│   │   ├── formatter.ts                     # Structured Blueprint summary + .md / .json export builder
+│   │   └── roadmap.ts                       # Personalized 5-stage implementation roadmap builder
+│   ├── evaluation/
+│   │   └── runner.ts                        # Deterministic 24-scenario benchmark runner
 │   ├── recommendation/
 │   │   └── engine.ts                        # Deterministic scoring, explainability, ambiguity handling
 │   └── validation/

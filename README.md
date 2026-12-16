@@ -12,7 +12,9 @@ Based on a read-only audit of `cynbit.in` (`/`, `/services`, `/products`, and `/
 
 - **Adaptive Multi-Step Discovery** supporting uncertain or early-stage requirements (`"Not sure yet"`).
 - **Deterministic, Explainable Recommendations** grounded strictly in verified Cynbit services and proprietary SaaS products (`Cynbit Studio`, `TenantEase`, `Revio`).
-- **Structured & Downloadable Project Briefs** (`.md` / `.json`) ready for technical scoping.
+- **Conceptual Solution Architecture & Roadmap:** Deterministic workflow node projections (with interactive node inspection), tailored 5-stage implementation sequences, and conditional automation capacity modeling.
+- **Structured & Printable Project Briefs** (`.md`, `.json`, and `@media print` PDF) ready for technical scoping without personal contact exposure.
+- **Evaluation & Before/After Analysis (`/evaluation`):** Interactive inquiry comparison and 24-scenario deterministic benchmark.
 - **Quick Inquiry Alternative** preserved for visitors who already know what they want to ask.
 - **Safe Demo Submission** validated server-side with Zod without storing or transmitting personal information.
 
@@ -33,6 +35,7 @@ Based on a read-only audit of `cynbit.in` (`/`, `/services`, `/products`, and `/
 - **Phase 0 (Completed):** Website audit, feature definition, technical architecture, repository setup, grounded catalog & types, and minimal Next.js foundation build.
 - **Phase 1 (Completed):** Interactive 4-step adaptive discovery wizard, deterministic explainable recommendation engine, URL context carryover & resilience, 3 editable example scenarios, Markdown/JSON brief exports, Quick Inquiry mode, and server-validated `/api/blueprint/*` endpoints.
 - **Phase 2 (Completed):** Expanded Vitest unit/API suite, Playwright E2E regression tests (desktop & mobile), ARIA/keyboard accessibility improvements, and responsive layout verification.
+- **Phase 2.5 (Completed):** Animated architectural hero, Live Blueprint Summary panel, dynamic conceptual solution architecture diagrams, personalized 5-stage planning roadmap, conditional automation capacity estimator, native `@media print` / PDF brief view, opt-in non-sensitive draft recovery, `/evaluation` 24-scenario benchmark & Before/After view, and Lighthouse/axe verification.
 - **Phase 3 (Upcoming):** Public Vercel deployment and final technical report.
 
 ---

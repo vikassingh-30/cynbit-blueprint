@@ -72,6 +72,17 @@
 
 ---
 
+## Phase 2.5: Premium Experience & Advanced Product Enhancement *(Completed)*
+
+### Deliverables
+- Formalized Cynbit-inspired design tokens, reduced-motion transitions, and `@media print` executive report stylesheet.
+- Animated SVG/CSS architectural hero visualization (`ArchitecturalHero.tsx`).
+- Live Blueprint Summary side panel / mobile disclosure with completeness tracking and GOV.UK-style edit links (`LiveSummaryPanel.tsx`, `completeness.ts`).
+- Dynamic conceptual solution architecture projections with interactive node inspection (`ArchitectureDiagram.tsx`, `architecture.ts`), personalized 5-stage roadmap (`RoadmapTimeline.tsx`, `roadmap.ts`), and conditional automation capacity calculator (`ImpactEstimator.tsx`, `estimator.ts`).
+- Dedicated `/evaluation` route with interactive Before/After comparison and 24-scenario benchmark harness (`evaluation/runner.ts`), plus opt-in non-sensitive draft recovery (`draftStorage.ts`).
+
+---
+
 ## Phase 3: Deployment & Technical Report
 
 ### Deliverables

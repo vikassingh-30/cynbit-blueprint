@@ -1319,8 +1319,7 @@ export function generateBlueprint(
     ),
     impactEstimatorRelevant: isAutomationEstimatorRelevant(
       input,
-      primaryRecommendation,
-      complementaryRecommendations
+      primaryRecommendation
     ),
   };
 }

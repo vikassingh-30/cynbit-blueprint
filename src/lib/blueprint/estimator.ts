@@ -30,17 +30,13 @@ const AUTOMATION_OFFERINGS = new Set([
  */
 export function isAutomationEstimatorRelevant(
   input: DiscoveryInput,
-  primary: RecommendationItem | null,
-  complementary: RecommendationItem[]
+  primary: RecommendationItem | null
 ): boolean {
   if (!primary) return false;
   if (input.objectives.some((o) => AUTOMATION_OBJECTIVES.has(o))) {
     return true;
   }
-  if (AUTOMATION_OFFERINGS.has(primary.id)) {
-    return true;
-  }
-  return complementary.some((c) => AUTOMATION_OFFERINGS.has(c.id));
+  return AUTOMATION_OFFERINGS.has(primary.id);
 }
 
 export const DEFAULT_IMPACT_ESTIMATOR_INPUTS: ImpactEstimatorInputs = {

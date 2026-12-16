@@ -21,7 +21,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     <div className="min-h-screen bg-[#f7fafa]">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:px-6 sm:py-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-6xl space-y-8 px-4 py-6 focus:outline-none sm:px-6 sm:py-8"
+      >
         <ArchitecturalHero />
 
         {/* Core Interactive Builder + Printable Blueprint Report */}

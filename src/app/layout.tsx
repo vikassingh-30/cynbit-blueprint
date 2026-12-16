@@ -29,10 +29,10 @@ export default function RootLayout({
     <html lang="en" className={`${plusJakarta.variable} ${manrope.variable}`}>
       <body className="min-h-screen bg-[#f7fafa] text-[#181c1d] antialiased">
         <a
-          href="#blueprint-builder"
+          href="#main-content"
           className="no-print sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-[#006067] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-md"
         >
-          Skip to The Blueprint workspace
+          Skip to main content
         </a>
         <div
           role="region"

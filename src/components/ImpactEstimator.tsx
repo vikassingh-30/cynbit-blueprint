@@ -206,10 +206,10 @@ export function ImpactEstimator({
                 Illustrative Capacity Value
               </span>
               <p className="mt-1 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-[#291800]">
-                \${result.monthlyCapacityValue.toLocaleString()}/mo
+                ${result.monthlyCapacityValue.toLocaleString()}/mo
               </p>
               <span className="text-[11px] text-[#291800]/80">
-                \${result.annualCapacityValue.toLocaleString()}/yr gross capacity
+                ${result.annualCapacityValue.toLocaleString()}/yr gross capacity
               </span>
             </div>
           </div>

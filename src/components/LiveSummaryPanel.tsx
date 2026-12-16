@@ -100,11 +100,11 @@ function SummaryContent({
         </div>
       ) : null}
 
-      <dl className="space-y-2.5 divide-y divide-[#bdc9ca]/30 text-xs">
+      <ul className="space-y-2.5 divide-y divide-[#bdc9ca]/30 text-xs">
         {summary.items.map((item) => (
-          <div key={item.id} className="pt-2.5 first:pt-0">
+          <li key={item.id} className="pt-2.5 first:pt-0">
             <div className="flex items-center justify-between gap-2">
-              <dt className="font-bold text-[#181c1d]">{item.label}</dt>
+              <span className="font-bold text-[#181c1d]">{item.label}</span>
               <div className="flex items-center gap-2">
                 <StatusBadge status={item.status} />
                 {currentStep !== item.editStep ? (
@@ -118,12 +118,12 @@ function SummaryContent({
                 ) : null}
               </div>
             </div>
-            <dd className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#3e494a]">
+            <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#3e494a]">
               {item.value}
-            </dd>
-          </div>
+            </p>
+          </li>
         ))}
-      </dl>
+      </ul>
 
       {summary.missingOrUnknownHighlights.length > 0 ? (
         <div className="rounded-xl bg-[#f1f4f4] p-3">

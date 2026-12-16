@@ -24,7 +24,7 @@ export function Navbar() {
 
           <Link
             href="/#blueprint-builder"
-            className="inline-flex min-h-[36px] items-center rounded-full bg-[#006067] px-3.5 py-1 text-xs font-bold text-white transition hover:bg-[#007b83] sm:hidden"
+            className="inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full bg-[#006067] px-3.5 py-1 text-xs font-bold text-white transition hover:bg-[#007b83] sm:hidden"
           >
             Start Building
           </Link>
@@ -32,35 +32,35 @@ export function Navbar() {
 
         <nav
           aria-label="Primary navigation"
-          className="flex items-center gap-1 overflow-x-auto sm:gap-2"
+          className="flex flex-wrap items-center gap-x-1 gap-y-1 sm:gap-2"
         >
           <Link
             href="/#blueprint-builder"
-            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#f1f4f4] hover:text-[#181c1d] sm:min-h-[38px] sm:px-3"
+            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#f1f4f4] hover:text-[#181c1d] sm:min-h-[38px] sm:px-3"
           >
-            The Blueprint
+            Blueprint
           </Link>
           <Link
             href="/#context-entry"
-            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#f1f4f4] hover:text-[#181c1d] sm:min-h-[38px] sm:px-3"
+            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#f1f4f4] hover:text-[#181c1d] sm:min-h-[38px] sm:px-3"
           >
-            Context Entry
+            Context
           </Link>
           <Link
             href="/evaluation"
-            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#f1f4f4] hover:text-[#181c1d] sm:min-h-[38px] sm:px-3"
+            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#f1f4f4] hover:text-[#181c1d] sm:min-h-[38px] sm:px-3"
           >
             Evaluation
           </Link>
           <Link
             href="/#how-it-works"
-            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2.5 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#f1f4f4] hover:text-[#181c1d] sm:min-h-[38px] sm:px-3"
+            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#f1f4f4] hover:text-[#181c1d] sm:min-h-[38px] sm:px-3"
           >
             How It Works
           </Link>
           <Link
             href="/#blueprint-builder"
-            className="hidden min-h-[38px] shrink-0 items-center rounded-full bg-[#006067] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#007b83] sm:inline-flex"
+            className="hidden min-h-[38px] shrink-0 items-center whitespace-nowrap rounded-full bg-[#006067] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#007b83] sm:inline-flex"
           >
             Start Building
           </Link>

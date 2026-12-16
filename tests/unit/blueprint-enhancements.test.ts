@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { REVIEWER_TOUR_STEPS } from "@/components/ReviewerTour";
 import { DEMO_SCENARIOS } from "@/data/catalog";
 import { computeRequirementSummary } from "@/lib/blueprint/completeness";
 import {
@@ -229,5 +230,16 @@ describe("Phase 2.5 Blueprint Enhancements", () => {
     expect(usdSameNumericRate.monthlyCapacityValue).toBe(
       inrResult.monthlyCapacityValue
     );
+  });
+
+  it("defines 8 ordered guided reviewer tour steps grounded in real workflow stages", () => {
+    expect(REVIEWER_TOUR_STEPS).toHaveLength(8);
+    expect(REVIEWER_TOUR_STEPS.map((s) => s.number)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8,
+    ]);
+    for (const step of REVIEWER_TOUR_STEPS) {
+      expect(step.title.length).toBeGreaterThan(5);
+      expect(step.description.length).toBeGreaterThan(15);
+    }
   });
 });

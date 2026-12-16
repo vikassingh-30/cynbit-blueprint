@@ -270,6 +270,11 @@ test.describe("Cynbit Blueprint — End-to-End Journeys & Phase 2.5 Features", (
       page.getByText(/Revio \(Primary Match\)/i)
     ).toBeVisible();
 
+    await page.getByRole("button", { name: "Insufficient Guard (2)" }).click();
+    await expect(page.getByText(/Showing 2 of 24 locked scenarios/i)).toBeVisible();
+    await page.getByRole("button", { name: "All Scenarios (24)" }).click();
+    await expect(page.getByText(/Showing 24 of 24 locked scenarios/i)).toBeVisible();
+
     const axeResults = await new AxeBuilder({ page }).analyze();
     const seriousOrCritical = axeResults.violations.filter(
       (v) => v.impact === "critical" || v.impact === "serious"
@@ -322,7 +327,7 @@ test.describe("Cynbit Blueprint — End-to-End Journeys & Phase 2.5 Features", (
   test("passes automated axe accessibility audit, reduced-motion, and multi-width zero overflow checks", async ({
     page,
   }) => {
-    for (const width of [320, 375, 768, 1024, 1440]) {
+    for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 812 });
       await page.goto("/");
       const overflow = await page.evaluate(
@@ -374,5 +379,86 @@ test.describe("Cynbit Blueprint — End-to-End Journeys & Phase 2.5 Features", (
         (v) => v.impact === "critical" || v.impact === "serious"
       )
     ).toEqual([]);
+  });
+
+  test("supports Phase 4 hero tracks, Bento showcase, motion toggle, architecture canvas zoom/fullscreen, and 90-second tour", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    // Interactive Hero chamber preview switching (with no tour auto-start)
+    await expect(
+      page.getByRole("dialog", { name: "90-second interactive reviewer tour" })
+    ).toHaveCount(0);
+    const previewGroup = page.getByRole("group", {
+      name: "Preview transformation examples",
+    });
+    await previewGroup.getByRole("button", { name: "Property Ops" }).click();
+    await expect(page.getByText("100 / 100 rule fit")).toBeVisible();
+
+    // Bento showcase interactive switching
+    await page.getByRole("button", { name: "?product=revio" }).click();
+    await expect(
+      page.getByText(/Multi-branch review sync & sentiment governance/i)
+    ).toBeVisible();
+
+    // Explicit Motion toggle verification
+    const motionBtn = page.getByRole("button", { name: /Motion: On/i });
+    await motionBtn.click();
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
+    await page.getByRole("button", { name: /Motion: Off/i }).click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-motion");
+
+    // 90-second Interactive Reviewer Tour driving real app state & real recommendation API
+    await page
+      .getByRole("button", { name: "Explore a 90-second interactive demo" })
+      .click();
+    const tourDialog = page.getByRole("dialog", {
+      name: "90-second interactive reviewer tour",
+    });
+    await expect(tourDialog).toBeVisible();
+    await expect(tourDialog.getByText("Beat 1 of 8")).toBeVisible();
+
+    // Advance Beat 1 -> 2 -> 3 -> 4 -> 5 (triggers live /api/blueprint/recommend)
+    await tourDialog.getByRole("button", { name: "Next" }).click();
+    await expect(tourDialog.getByText("Beat 2 of 8")).toBeVisible();
+    await tourDialog.getByRole("button", { name: "Next" }).click();
+    await expect(tourDialog.getByText("Beat 3 of 8")).toBeVisible();
+    await tourDialog.getByRole("button", { name: "Next" }).click();
+    await expect(tourDialog.getByText("Beat 4 of 8")).toBeVisible();
+    await tourDialog.getByRole("button", { name: "Next" }).click();
+    await expect(tourDialog.getByText("Beat 5 of 8")).toBeVisible();
+
+    await expect(
+      page
+        .getByRole("tabpanel", { name: "Guided Discovery" })
+        .getByRole("heading", { name: "LLM Automation", exact: true })
+    ).toBeVisible();
+
+    // Advance to Architecture Canvas beat & verify Zoom + Fullscreen controls
+    await tourDialog.getByRole("button", { name: "Next" }).click();
+    await expect(tourDialog.getByText("Beat 6 of 8")).toBeVisible();
+
+    await page
+      .getByRole("button", { name: "Zoom in architecture diagram" })
+      .first()
+      .click();
+    await expect(
+      page.getByRole("button", { name: /Reset zoom to fit view/i }).first()
+    ).toContainText("110%");
+
+    await page
+      .getByRole("button", { name: "Expand architecture diagram fullscreen" })
+      .click();
+    await expect(
+      page.getByRole("dialog", { name: /Document Ingestion/i })
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("dialog", { name: /Document Ingestion/i })
+    ).toHaveCount(0);
+
+    await tourDialog.getByRole("button", { name: "Exit interactive tour" }).click();
+    await expect(tourDialog).toHaveCount(0);
   });
 });

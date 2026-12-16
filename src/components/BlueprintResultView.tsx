@@ -53,9 +53,9 @@ function RecommendationCard({
             {item.kind === "product" ? "Cynbit SaaS Product" : "Cynbit Service"}{" "}
             • {item.tier}
           </span>
-          <h4 className="mt-2 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-[#181c1d]">
+          <h5 className="mt-2 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-[#181c1d]">
             {item.name}
-          </h4>
+          </h5>
           <p className="text-xs font-semibold text-[#006067]">
             {item.categoryLabel}
           </p>
@@ -413,9 +413,9 @@ export function BlueprintResultView({
 
               {blueprint.complementaryRecommendations.length > 0 ? (
                 <div className="space-y-3">
-                  <h5 className="text-xs font-bold uppercase tracking-wider text-[#3e494a]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#3e494a]">
                     Complementary Offerings
-                  </h5>
+                  </p>
                   <div className="grid gap-4 md:grid-cols-2">
                     {blueprint.complementaryRecommendations.map((item) => (
                       <RecommendationCard key={item.id} item={item} />
@@ -533,10 +533,20 @@ export function BlueprintResultView({
                     value={demoName}
                     onChange={(e) => setDemoName(e.target.value)}
                     placeholder="e.g. Alex Rivera (Demo)"
+                    aria-invalid={Boolean(demoFieldErrors.fullName?.length)}
+                    aria-describedby={
+                      demoFieldErrors.fullName?.[0]
+                        ? "guided-demo-name-error"
+                        : undefined
+                    }
                     className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdc9ca] bg-[#f7fafa] px-3.5 py-2 text-sm text-[#181c1d]"
                   />
                   {demoFieldErrors.fullName?.[0] ? (
-                    <p role="alert" className="mt-1 text-xs text-red-700">
+                    <p
+                      id="guided-demo-name-error"
+                      role="alert"
+                      className="mt-1 text-xs text-red-700"
+                    >
                       {demoFieldErrors.fullName[0]}
                     </p>
                   ) : null}
@@ -556,10 +566,20 @@ export function BlueprintResultView({
                     value={demoEmail}
                     onChange={(e) => setDemoEmail(e.target.value)}
                     placeholder="alex.demo@example.com"
+                    aria-invalid={Boolean(demoFieldErrors.email?.length)}
+                    aria-describedby={
+                      demoFieldErrors.email?.[0]
+                        ? "guided-demo-email-error"
+                        : undefined
+                    }
                     className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdc9ca] bg-[#f7fafa] px-3.5 py-2 text-sm text-[#181c1d]"
                   />
                   {demoFieldErrors.email?.[0] ? (
-                    <p role="alert" className="mt-1 text-xs text-red-700">
+                    <p
+                      id="guided-demo-email-error"
+                      role="alert"
+                      className="mt-1 text-xs text-red-700"
+                    >
                       {demoFieldErrors.email[0]}
                     </p>
                   ) : null}

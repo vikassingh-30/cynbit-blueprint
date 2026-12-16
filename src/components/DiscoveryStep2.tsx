@@ -55,7 +55,7 @@ function RadioOptionGroup<T extends string>({
           return (
             <label
               key={option.id}
-              className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition ${
+              className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
                 selected
                   ? "border-[#006067] bg-white font-semibold text-[#181c1d] ring-1 ring-[#006067]"
                   : "border-[#bdc9ca]/60 bg-white text-[#3e494a] hover:border-[#006067]/50"
@@ -124,7 +124,7 @@ export function DiscoveryStep2({
                   return (
                     <label
                       key={option.id}
-                      className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition ${
+                      className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
                         selected
                           ? "border-[#006067] bg-white font-semibold text-[#181c1d] ring-1 ring-[#006067]"
                           : "border-[#bdc9ca]/60 bg-white text-[#3e494a] hover:border-[#006067]/50"

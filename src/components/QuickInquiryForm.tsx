@@ -139,10 +139,17 @@ export function QuickInquiryForm({
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Alex Rivera (Demo)"
               aria-invalid={Boolean(fieldErrors.fullName?.length)}
+              aria-describedby={
+                fieldErrors.fullName?.[0] ? "quick-full-name-error" : undefined
+              }
               className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdc9ca] bg-white px-3.5 py-2.5 text-sm text-[#181c1d]"
             />
             {fieldErrors.fullName?.[0] ? (
-              <p role="alert" className="mt-1 text-xs font-medium text-red-700">
+              <p
+                id="quick-full-name-error"
+                role="alert"
+                className="mt-1 text-xs font-medium text-red-700"
+              >
                 {fieldErrors.fullName[0]}
               </p>
             ) : null}
@@ -163,10 +170,17 @@ export function QuickInquiryForm({
               onChange={(e) => setEmail(e.target.value)}
               placeholder="alex.demo@example.com"
               aria-invalid={Boolean(fieldErrors.email?.length)}
+              aria-describedby={
+                fieldErrors.email?.[0] ? "quick-email-error" : undefined
+              }
               className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdc9ca] bg-white px-3.5 py-2.5 text-sm text-[#181c1d]"
             />
             {fieldErrors.email?.[0] ? (
-              <p role="alert" className="mt-1 text-xs font-medium text-red-700">
+              <p
+                id="quick-email-error"
+                role="alert"
+                className="mt-1 text-xs font-medium text-red-700"
+              >
                 {fieldErrors.email[0]}
               </p>
             ) : null}
@@ -222,10 +236,17 @@ export function QuickInquiryForm({
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Describe what you want to build, automate, or modernize (at least 10 characters)."
             aria-invalid={Boolean(fieldErrors.message?.length)}
+            aria-describedby={
+              fieldErrors.message?.[0] ? "quick-message-error" : undefined
+            }
             className="mt-1.5 w-full rounded-xl border border-[#bdc9ca] bg-white px-3.5 py-2.5 text-sm text-[#181c1d]"
           />
           {fieldErrors.message?.[0] ? (
-            <p role="alert" className="mt-1 text-xs font-medium text-red-700">
+            <p
+              id="quick-message-error"
+              role="alert"
+              className="mt-1 text-xs font-medium text-red-700"
+            >
               {fieldErrors.message[0]}
             </p>
           ) : null}

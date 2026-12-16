@@ -314,11 +314,26 @@ export function BlueprintWorkspace({
           role="tablist"
           aria-label="Blueprint inquiry mode"
           className="inline-flex rounded-full bg-[#f1f4f4] p-1"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              const nextMode = mode === "guided" ? "quick" : "guided";
+              setMode(nextMode);
+              window.requestAnimationFrame(() => {
+                document
+                  .getElementById(nextMode === "guided" ? "tab-guided" : "tab-quick")
+                  ?.focus();
+              });
+            }
+          }}
         >
           <button
+            id="tab-guided"
             type="button"
             role="tab"
             aria-selected={mode === "guided"}
+            aria-controls="panel-guided"
+            tabIndex={mode === "guided" ? 0 : -1}
             onClick={() => setMode("guided")}
             className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition ${
               mode === "guided"
@@ -329,9 +344,12 @@ export function BlueprintWorkspace({
             Guided Discovery
           </button>
           <button
+            id="tab-quick"
             type="button"
             role="tab"
             aria-selected={mode === "quick"}
+            aria-controls="panel-quick"
+            tabIndex={mode === "quick" ? 0 : -1}
             onClick={() => setMode("quick")}
             className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition ${
               mode === "quick"
@@ -430,7 +448,12 @@ export function BlueprintWorkspace({
       </div>
 
       {mode === "guided" ? (
-        <div className="mt-6 space-y-6">
+        <div
+          id="panel-guided"
+          role="tabpanel"
+          aria-labelledby="tab-guided"
+          className="mt-6 space-y-6"
+        >
           {/* 3 Reviewer Demo Scenarios */}
           <div className="rounded-2xl border border-[#bdc9ca]/45 bg-[#f1f4f4] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -587,7 +610,12 @@ export function BlueprintWorkspace({
           ) : null}
         </div>
       ) : (
-        <div className="mt-6">
+        <div
+          id="panel-quick"
+          role="tabpanel"
+          aria-labelledby="tab-quick"
+          className="mt-6"
+        >
           <QuickInquiryForm
             entryContext={input.entryContext}
             onClearContext={handleClearContext}

@@ -62,7 +62,7 @@ export function DiscoveryStep1({
             return (
               <label
                 key={option.id}
-                className={`flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
+                className={`flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border p-4 transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
                   selected
                     ? "border-[#006067] bg-[#006067]/5 ring-1 ring-[#006067]"
                     : "border-[#bdc9ca]/60 bg-[#f7fafa] hover:border-[#006067]/50 hover:bg-white"
@@ -153,7 +153,7 @@ export function DiscoveryStep1({
             return (
               <label
                 key={option.id}
-                className={`flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-2xl border p-3.5 transition ${
+                className={`flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-2xl border p-3.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
                   selected
                     ? "border-[#006067] bg-[#006067]/5 ring-1 ring-[#006067]"
                     : "border-[#bdc9ca]/60 bg-[#f7fafa] hover:border-[#006067]/50 hover:bg-white"

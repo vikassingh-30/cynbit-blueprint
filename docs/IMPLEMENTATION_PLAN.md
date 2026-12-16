@@ -5,7 +5,7 @@
 
 ---
 
-## Phase 0: Audit, Architecture & Foundation *(Current Phase)*
+## Phase 0: Audit, Architecture & Foundation *(Completed)*
 
 ### Deliverables
 - Read-only audit of `cynbit.in` (`/`, `/services`, `/products`, `/contact`) and reference screenshots (`docs/WEBSITE_AUDIT.md`).
@@ -21,7 +21,7 @@
 
 ---
 
-## Phase 1: Core Frontend, Recommendation Engine & API
+## Phase 1: Core Frontend, Recommendation Engine & API *(Completed)*
 
 ### Deliverables
 1. **Grounded Catalog & Domain Types (`src/data/catalog.ts`, `src/types/blueprint.ts`)**
@@ -48,7 +48,7 @@
 
 ---
 
-## Phase 2: Testing, Accessibility, Mobile Experience & Polish
+## Phase 2: Testing, Accessibility, Mobile Experience & Polish *(Completed)*
 
 ### Deliverables
 1. **Vitest Suite (`tests/unit/`)**

@@ -32,7 +32,7 @@ Based on a read-only audit of `cynbit.in` (`/`, `/services`, `/products`, and `/
 
 - **Phase 0 (Completed):** Website audit, feature definition, technical architecture, repository setup, grounded catalog & types, and minimal Next.js foundation build.
 - **Phase 1 (Completed):** Interactive 4-step adaptive discovery wizard, deterministic explainable recommendation engine, URL context carryover & resilience, 3 editable example scenarios, Markdown/JSON brief exports, Quick Inquiry mode, and server-validated `/api/blueprint/*` endpoints.
-- **Phase 2 (Upcoming):** Full Playwright E2E regression suite, accessibility audit, and final polish.
+- **Phase 2 (Completed):** Expanded Vitest unit/API suite, Playwright E2E regression tests (desktop & mobile), ARIA/keyboard accessibility improvements, and responsive layout verification.
 - **Phase 3 (Upcoming):** Public Vercel deployment and final technical report.
 
 ---
@@ -58,5 +58,12 @@ npm run dev
 npm run typecheck   # TypeScript strict check
 npm run lint        # ESLint check
 npm run test        # Vitest unit & route handler tests
+npm run test:e2e    # Playwright E2E suite (requires Playwright Chromium)
 npm run build       # Production Next.js build
+```
+
+If Playwright browsers are not yet installed locally:
+
+```bash
+npx playwright install chromium
 ```

@@ -31,8 +31,8 @@ Based on a read-only audit of `cynbit.in` (`/`, `/services`, `/products`, and `/
 ## Current Project Status
 
 - **Phase 0 (Completed):** Website audit, feature definition, technical architecture, repository setup, grounded catalog & types, and minimal Next.js foundation build.
-- **Phase 1 (Upcoming):** Interactive guided discovery wizard, deterministic recommendation engine, Markdown/JSON blueprint exporter, quick inquiry toggle, and API endpoints.
-- **Phase 2 (Upcoming):** Comprehensive Vitest and Playwright test suites, accessibility audit, and mobile polish.
+- **Phase 1 (Completed):** Interactive 4-step adaptive discovery wizard, deterministic explainable recommendation engine, URL context carryover & resilience, 3 editable example scenarios, Markdown/JSON brief exports, Quick Inquiry mode, and server-validated `/api/blueprint/*` endpoints.
+- **Phase 2 (Upcoming):** Full Playwright E2E regression suite, accessibility audit, and final polish.
 - **Phase 3 (Upcoming):** Public Vercel deployment and final technical report.
 
 ---

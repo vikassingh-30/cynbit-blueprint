@@ -33,8 +33,8 @@ src/
 ├── app/
 │   ├── api/
 │   │   ├── health/route.ts                  # Lightweight health & catalog metadata endpoint
-│   │   ├── blueprint/recommend/route.ts     # Server-side Zod validation + deterministic engine (Phase 1)
-│   │   └── blueprint/demo-inquiry/route.ts  # Safe simulated inquiry receipt, zero PII storage (Phase 1)
+│   │   ├── blueprint/recommend/route.ts     # Server-side Zod validation + deterministic engine
+│   │   └── blueprint/demo-inquiry/route.ts  # Safe simulated inquiry receipt, zero PII storage
 │   ├── globals.css                          # Cynbit-inspired Tailwind v4 theme tokens
 │   ├── layout.tsx                           # Root layout, Google fonts, persistent prototype banner
 │   └── page.tsx                             # Main Cynbit Blueprint entry experience
@@ -84,9 +84,9 @@ tests/
 
 1. **`GET /api/health`**
    - Returns `{ status: "ok", prototype: true, catalogServices: number, catalogProducts: number }`.
-2. **`POST /api/blueprint/recommend` (Phase 1)**
-   - Accepts discovery input JSON, validates via Zod, executes `generateBlueprint(input)` server-side, and returns structured recommendations + formatted blueprint summary.
-3. **`POST /api/blueprint/demo-inquiry` (Phase 1)**
+2. **`POST /api/blueprint/recommend`**
+   - Accepts discovery input JSON, validates via Zod, executes `generateBlueprint(input)` server-side, and returns structured recommendations + formatted blueprint summary (or `insufficient-information` when signals are too sparse).
+3. **`POST /api/blueprint/demo-inquiry`**
    - Accepts either a Guided Discovery + Contact payload or a Quick Inquiry payload.
    - Validates fields via Zod and returns a deterministic **Demo Receipt** (`demoMode: true`, `transmittedToCynbit: false`, `storedInDatabase: false`, `referenceId`, sanitized summary).
    - **Privacy Rule:** Inputs are processed in memory for the single HTTP response only—no database writes, no analytics tracking of PII, no third-party webhooks, and no simulated claims of live Cynbit delivery.

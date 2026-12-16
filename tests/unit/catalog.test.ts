@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CYNBIT_PRODUCTS, CYNBIT_SERVICES } from "@/data/catalog";
 import { GET as getHealth } from "@/app/api/health/route";
 
-describe("Phase 0 Foundation Catalog & Health Endpoint", () => {
+describe("Foundation Catalog & Health Endpoint", () => {
   it("contains all 8 core verified AI & software/cloud services plus 4 growth services", () => {
     const ids = CYNBIT_SERVICES.map((item) => item.id);
     expect(ids).toEqual(
@@ -34,7 +34,7 @@ describe("Phase 0 Foundation Catalog & Health Endpoint", () => {
       status: "ok",
       prototype: true,
       officialService: false,
-      phase: "phase-0-foundation",
+      phase: "phase-1-mvp",
       catalog: {
         services: 12,
         products: 3,

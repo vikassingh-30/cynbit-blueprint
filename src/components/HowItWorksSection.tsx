@@ -26,7 +26,7 @@ export function HowItWorksSection() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="scroll-mt-20 rounded-3xl bg-[#006067] p-6 text-white shadow-sm sm:p-8"
+      className="no-print scroll-mt-20 rounded-3xl bg-[#006067] p-6 text-white shadow-xs sm:p-8"
     >
       <p className="text-xs font-bold uppercase tracking-wider text-[#ffddb3]">
         How Cynbit Blueprint Works

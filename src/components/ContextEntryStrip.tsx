@@ -45,7 +45,7 @@ export function ContextEntryStrip() {
     <section
       id="context-entry"
       aria-labelledby="context-entry-heading"
-      className="scroll-mt-20 rounded-3xl border border-[#bdc9ca]/45 bg-white p-6 shadow-sm sm:p-8"
+      className="no-print scroll-mt-20 rounded-3xl border border-[#bdc9ca]/45 bg-white p-6 shadow-xs sm:p-8"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

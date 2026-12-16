@@ -1,13 +1,28 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { AlertCircle, Compass, Sparkles, X } from "lucide-react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  AlertCircle,
+  BookmarkCheck,
+  Compass,
+  RotateCcw,
+  Sparkles,
+  X,
+} from "lucide-react";
 import {
   CYNBIT_PRODUCTS,
   CYNBIT_SERVICES,
   DEMO_SCENARIOS,
   SERVICE_TRACK_LABELS,
 } from "@/data/catalog";
+import { computeRequirementSummary } from "@/lib/blueprint/completeness";
+import {
+  clearNonSensitiveDraft,
+  DRAFT_STORAGE_KEY,
+  loadNonSensitiveDraft,
+  saveNonSensitiveDraft,
+  type SavedDiscoveryDraft,
+} from "@/lib/blueprint/draftStorage";
 import {
   createInitialDiscoveryInput,
   getActiveAdaptiveGroups,
@@ -30,6 +45,7 @@ import { BlueprintResultView } from "./BlueprintResultView";
 import { DiscoveryStep1 } from "./DiscoveryStep1";
 import { DiscoveryStep2 } from "./DiscoveryStep2";
 import { DiscoveryStep3 } from "./DiscoveryStep3";
+import { LiveSummaryPanel } from "./LiveSummaryPanel";
 import { QuickInquiryForm } from "./QuickInquiryForm";
 
 interface BlueprintWorkspaceProps {
@@ -43,11 +59,41 @@ const STEP_LABELS = [
   { step: 4 as const, label: "4. Blueprint" },
 ];
 
+let cachedDraftRaw: string | null = null;
+let cachedDraftObj: SavedDiscoveryDraft | null = null;
+
+function subscribeToDraftStore(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => onStoreChange();
+  window.addEventListener("storage", handler);
+  window.addEventListener("cb-draft-change", handler);
+  return () => {
+    window.removeEventListener("storage", handler);
+    window.removeEventListener("cb-draft-change", handler);
+  };
+}
+
+function getDraftSnapshot(): SavedDiscoveryDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (raw === cachedDraftRaw) return cachedDraftObj;
+    cachedDraftRaw = raw;
+    cachedDraftObj = loadNonSensitiveDraft();
+    return cachedDraftObj;
+  } catch {
+    return null;
+  }
+}
+
 export function BlueprintWorkspace({
   initialContext,
 }: BlueprintWorkspaceProps) {
   const [mode, setMode] = useState<BlueprintMode>(initialContext.mode);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [stepDirection, setStepDirection] = useState<"forward" | "backward">(
+    "forward"
+  );
   const [input, setInput] = useState<DiscoveryInput>(() =>
     createInitialDiscoveryInput(initialContext.entryContext)
   );
@@ -63,7 +109,16 @@ export function BlueprintWorkspace({
   const [blueprintFingerprint, setBlueprintFingerprint] = useState<string | null>(
     null
   );
+  const [saveDraftOptIn, setSaveDraftOptIn] = useState(false);
+  const [draftBannerDismissed, setDraftBannerDismissed] = useState(false);
 
+  const savedDraft = useSyncExternalStore(
+    subscribeToDraftStore,
+    getDraftSnapshot,
+    () => null
+  );
+
+  const requestSeqRef = useRef(0);
   const step1HeadingRef = useRef<HTMLHeadingElement | null>(null);
   const step2HeadingRef = useRef<HTMLHeadingElement | null>(null);
   const step3HeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -80,6 +135,8 @@ export function BlueprintWorkspace({
     [input.objectives, input.industry, input.maturity, input.entryContext]
   );
 
+  const liveSummary = useMemo(() => computeRequirementSummary(input), [input]);
+
   const currentFingerprint = useMemo(() => JSON.stringify(input), [input]);
   const isBlueprintStale =
     blueprint !== null && blueprintFingerprint !== currentFingerprint;
@@ -94,7 +151,12 @@ export function BlueprintWorkspace({
   }
 
   function goToStep(targetStep: 1 | 2 | 3 | 4) {
+    setStepDirection(targetStep >= step ? "forward" : "backward");
     setStep(targetStep);
+    if (saveDraftOptIn && targetStep !== 4) {
+      saveNonSensitiveDraft(input, targetStep);
+      window.dispatchEvent(new Event("cb-draft-change"));
+    }
     focusStepHeading(targetStep);
   }
 
@@ -108,10 +170,15 @@ export function BlueprintWorkspace({
         maturity: next.maturity,
         entryContext: next.entryContext,
       });
-      return {
+      const cleaned: DiscoveryInput = {
         ...next,
         adaptive: pruneAdaptiveSignals(next.adaptive, nextGroups),
       };
+      if (saveDraftOptIn) {
+        saveNonSensitiveDraft(cleaned, step === 4 ? 3 : step);
+        window.dispatchEvent(new Event("cb-draft-change"));
+      }
+      return cleaned;
     });
   }
 
@@ -132,7 +199,9 @@ export function BlueprintWorkspace({
       }
 
       if (withoutUnsure.length >= 4) {
-        setStep1Error("Select up to 4 primary objectives to keep scope focused.");
+        setStep1Error(
+          "Select up to 4 primary objectives to keep scope focused."
+        );
         return prev;
       }
 
@@ -159,7 +228,7 @@ export function BlueprintWorkspace({
 
   function handleToggleChannel(channel: InquiryChannelId) {
     setActiveScenarioId(null);
-    setInput((prev) => {
+    applyCleanInput((prev) => {
       const existing = prev.adaptive.inquiryChannels ?? [];
       if (channel === "not-sure") {
         return {
@@ -183,7 +252,7 @@ export function BlueprintWorkspace({
     value: AdaptiveSignals[K]
   ) {
     setActiveScenarioId(null);
-    setInput((prev) => ({
+    applyCleanInput((prev) => ({
       ...prev,
       adaptive: { ...prev.adaptive, [key]: value },
     }));
@@ -201,7 +270,20 @@ export function BlueprintWorkspace({
   >(key: K, value: DiscoveryInput[K]) {
     setStep3Error(undefined);
     setActiveScenarioId(null);
-    setInput((prev) => ({ ...prev, [key]: value }));
+    setInput((prev) => {
+      const next = { ...prev, [key]: value };
+      if (
+        saveDraftOptIn &&
+        (key === "teamScale" ||
+          key === "timeline" ||
+          key === "priority" ||
+          key === "clarity")
+      ) {
+        saveNonSensitiveDraft(next, step === 4 ? 3 : step);
+        window.dispatchEvent(new Event("cb-draft-change"));
+      }
+      return next;
+    });
   }
 
   function handleChangeContextValue(rawValue: string) {
@@ -233,9 +315,14 @@ export function BlueprintWorkspace({
 
     if (!nextContext) return;
     setActiveScenarioId(null);
-    setInput(createInitialDiscoveryInput(nextContext));
+    const resetInput = createInitialDiscoveryInput(nextContext);
+    setInput(resetInput);
     setBlueprint(null);
     setBlueprintFingerprint(null);
+    if (saveDraftOptIn) {
+      saveNonSensitiveDraft(resetInput, 1);
+      window.dispatchEvent(new Event("cb-draft-change"));
+    }
   }
 
   function handleClearContext() {
@@ -243,9 +330,11 @@ export function BlueprintWorkspace({
   }
 
   async function runRecommendationRequest(payloadInput: DiscoveryInput) {
+    const seq = ++requestSeqRef.current;
     setIsGenerating(true);
     setApiError(undefined);
     setStep3Error(undefined);
+    setStepDirection("forward");
     setStep(4);
     focusStepHeading(4);
 
@@ -259,6 +348,8 @@ export function BlueprintWorkspace({
       });
 
       const data = await response.json();
+      if (seq !== requestSeqRef.current) return;
+
       if (!response.ok) {
         const message =
           data.error || "Unable to validate your discovery answers.";
@@ -270,11 +361,14 @@ export function BlueprintWorkspace({
       setBlueprint(data.blueprint);
       setBlueprintFingerprint(requestFingerprint);
     } catch {
+      if (seq !== requestSeqRef.current) return;
       setApiError(
         "Network error while contacting the recommendation endpoint. Please retry."
       );
     } finally {
-      setIsGenerating(false);
+      if (seq === requestSeqRef.current) {
+        setIsGenerating(false);
+      }
     }
   }
 
@@ -289,161 +383,250 @@ export function BlueprintWorkspace({
     void runRecommendationRequest(scenarioInput);
   }
 
+  function handleToggleSaveDraft(checked: boolean) {
+    setSaveDraftOptIn(checked);
+    if (checked) {
+      saveNonSensitiveDraft(input, step === 4 ? 3 : step);
+      setDraftBannerDismissed(true);
+    } else {
+      clearNonSensitiveDraft();
+    }
+    window.dispatchEvent(new Event("cb-draft-change"));
+  }
+
+  function handleRestoreDraft() {
+    if (!savedDraft) return;
+    setMode("guided");
+    setInput({
+      ...createInitialDiscoveryInput(savedDraft.selections.entryContext),
+      ...savedDraft.selections,
+    });
+    setStep(savedDraft.step);
+    setSaveDraftOptIn(true);
+    setDraftBannerDismissed(true);
+    setBlueprint(null);
+    setBlueprintFingerprint(null);
+  }
+
+  function handleResetDiscovery() {
+    clearNonSensitiveDraft();
+    setSaveDraftOptIn(false);
+    setDraftBannerDismissed(true);
+    setActiveScenarioId(null);
+    setStep1Error(undefined);
+    setStep3Error(undefined);
+    setApiError(undefined);
+    setBlueprint(null);
+    setBlueprintFingerprint(null);
+    setInput(createInitialDiscoveryInput(initialContext.entryContext));
+    setStepDirection("backward");
+    setStep(1);
+    window.dispatchEvent(new Event("cb-draft-change"));
+  }
+
   const contextSelectValue = input.entryContext
     ? `${input.entryContext.kind}:${input.entryContext.id}`
     : "";
+
+  const progressPercent = Math.round((step / 4) * 100);
+  const stepMotionClass =
+    stepDirection === "forward" ? "cb-step-forward" : "cb-step-backward";
 
   return (
     <section
       id="blueprint-builder"
       aria-label="The Blueprint Interactive Discovery Builder"
-      className="scroll-mt-20 rounded-[2rem] border border-[#bdc9ca]/55 bg-white p-5 shadow-sm sm:p-8"
+      className="scroll-mt-20 rounded-[1.75rem] border border-[#bdc9ca]/55 bg-white p-5 shadow-xs sm:p-8"
     >
-      {/* Top Mode Switcher + Context Summary */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#bdc9ca]/35 pb-5">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#006067]">
-            The Blueprint — Interactive Workspace
-          </p>
-          <h2 className="mt-1 font-[family-name:var(--font-plus-jakarta)] text-2xl font-extrabold text-[#181c1d]">
-            Choose your inquiry style
-          </h2>
-        </div>
-
-        <div
-          role="tablist"
-          aria-label="Blueprint inquiry mode"
-          className="inline-flex rounded-full bg-[#f1f4f4] p-1"
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-              e.preventDefault();
-              const nextMode = mode === "guided" ? "quick" : "guided";
-              setMode(nextMode);
-              window.requestAnimationFrame(() => {
-                document
-                  .getElementById(nextMode === "guided" ? "tab-guided" : "tab-quick")
-                  ?.focus();
-              });
-            }
-          }}
-        >
-          <button
-            id="tab-guided"
-            type="button"
-            role="tab"
-            aria-selected={mode === "guided"}
-            aria-controls="panel-guided"
-            tabIndex={mode === "guided" ? 0 : -1}
-            onClick={() => setMode("guided")}
-            className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition ${
-              mode === "guided"
-                ? "bg-[#006067] text-white shadow-xs"
-                : "text-[#3e494a] hover:text-[#181c1d]"
-            }`}
-          >
-            Guided Discovery
-          </button>
-          <button
-            id="tab-quick"
-            type="button"
-            role="tab"
-            aria-selected={mode === "quick"}
-            aria-controls="panel-quick"
-            tabIndex={mode === "quick" ? 0 : -1}
-            onClick={() => setMode("quick")}
-            className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition ${
-              mode === "quick"
-                ? "bg-[#006067] text-white shadow-xs"
-                : "text-[#3e494a] hover:text-[#181c1d]"
-            }`}
-          >
-            Quick Inquiry
-          </button>
-        </div>
-      </div>
-
-      {/* URL Warnings (malformed, unknown, or conflicting parameters) */}
-      {urlWarnings.length > 0 ? (
-        <div
-          role="status"
-          className="mt-4 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-[#774e00]/25 bg-[#ffddb3]/45 px-4 py-3 text-xs text-[#291800]"
-        >
-          <div className="flex items-start gap-2">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#774e00]" />
-            <ul className="space-y-0.5">
-              {urlWarnings.map((warning) => (
-                <li key={warning}>{warning}</li>
-              ))}
-            </ul>
+      {/* Interactive Top Chrome (hidden in @media print) */}
+      <div className="no-print">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#bdc9ca]/35 pb-5">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#006067]">
+              The Blueprint — Interactive Workspace
+            </p>
+            <h2 className="mt-1 font-[family-name:var(--font-plus-jakarta)] text-2xl font-extrabold text-[#181c1d]">
+              Choose your inquiry style
+            </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => setUrlWarnings([])}
-            className="cursor-pointer font-bold underline"
+
+          <div
+            role="tablist"
+            aria-label="Blueprint inquiry mode"
+            className="inline-flex rounded-full bg-[#f1f4f4] p-1"
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                e.preventDefault();
+                const nextMode = mode === "guided" ? "quick" : "guided";
+                setMode(nextMode);
+                window.requestAnimationFrame(() => {
+                  document
+                    .getElementById(
+                      nextMode === "guided" ? "tab-guided" : "tab-quick"
+                    )
+                    ?.focus();
+                });
+              }
+            }}
           >
-            Dismiss
-          </button>
+            <button
+              id="tab-guided"
+              type="button"
+              role="tab"
+              aria-selected={mode === "guided"}
+              aria-controls="panel-guided"
+              tabIndex={mode === "guided" ? 0 : -1}
+              onClick={() => setMode("guided")}
+              className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                mode === "guided"
+                  ? "bg-[#006067] text-white shadow-xs"
+                  : "text-[#3e494a] hover:text-[#181c1d]"
+              }`}
+            >
+              Guided Discovery
+            </button>
+            <button
+              id="tab-quick"
+              type="button"
+              role="tab"
+              aria-selected={mode === "quick"}
+              aria-controls="panel-quick"
+              tabIndex={mode === "quick" ? 0 : -1}
+              onClick={() => setMode("quick")}
+              className={`min-h-[40px] cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                mode === "quick"
+                  ? "bg-[#006067] text-white shadow-xs"
+                  : "text-[#3e494a] hover:text-[#181c1d]"
+              }`}
+            >
+              Quick Inquiry
+            </button>
+          </div>
         </div>
-      ) : null}
 
-      {/* Context-Aware Origin Controls */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f7fafa] px-4 py-3 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <Compass className="h-4 w-4 shrink-0 text-[#006067]" />
-          {input.entryContext ? (
-            <span className="text-[#181c1d]">
-              <strong>Originating Context:</strong>{" "}
-              <span className="font-bold text-[#006067]">
-                {input.entryContext.label}
-              </span>{" "}
-              ({input.entryContext.kind}) — treated as an advisory starting
-              preference.
-            </span>
-          ) : (
-            <span className="text-[#3e494a]">
-              <strong>No service/product context preset.</strong> Optionally
-              choose one or answer Step 1 from scratch.
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor="context-preference-select" className="sr-only">
-            Switch originating service or product preference
-          </label>
-          <select
-            id="context-preference-select"
-            value={contextSelectValue}
-            onChange={(e) => handleChangeContextValue(e.target.value)}
-            className="min-h-[38px] rounded-full border border-[#bdc9ca] bg-white px-3 py-1 text-xs font-semibold text-[#181c1d]"
+        {/* Optional Draft Recovery Banner (shown only when saved draft exists & user didn't pass URL preset) */}
+        {savedDraft && !draftBannerDismissed && !initialContext.entryContext ? (
+          <div
+            role="region"
+            aria-label="Saved discovery draft"
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#006067]/25 bg-[#006067]/5 px-4 py-3 text-xs"
           >
-            <option value="">General discovery (no preset)</option>
-            <optgroup label="Proprietary SaaS Products">
-              {CYNBIT_PRODUCTS.map((p) => (
-                <option key={p.id} value={`product:${p.id}`}>
-                  Product: {p.name}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Cynbit Services">
-              {CYNBIT_SERVICES.map((s) => (
-                <option key={s.id} value={`service:${s.id}`}>
-                  Service: {s.name}
-                </option>
-              ))}
-            </optgroup>
-          </select>
+            <div className="flex items-center gap-2 text-[#181c1d]">
+              <BookmarkCheck
+                className="h-4 w-4 shrink-0 text-[#006067]"
+                aria-hidden="true"
+              />
+              <span>
+                You have a non-sensitive discovery draft saved locally (Step{" "}
+                {savedDraft.step}). Restore selections?
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleRestoreDraft}
+                className="cursor-pointer rounded-lg bg-[#006067] px-3 py-1.5 font-bold text-white hover:bg-[#007b83]"
+              >
+                Restore Draft
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearNonSensitiveDraft();
+                  setDraftBannerDismissed(true);
+                  window.dispatchEvent(new Event("cb-draft-change"));
+                }}
+                className="cursor-pointer rounded-lg border border-[#bdc9ca] bg-white px-3 py-1.5 font-bold text-[#3e494a] hover:text-[#181c1d]"
+              >
+                Discard Draft
+              </button>
+            </div>
+          </div>
+        ) : null}
 
-          {input.entryContext ? (
+        {/* URL Warnings */}
+        {urlWarnings.length > 0 ? (
+          <div
+            role="status"
+            className="mt-4 flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-[#774e00]/25 bg-[#ffddb3]/45 px-4 py-3 text-xs text-[#291800]"
+          >
+            <div className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#774e00]" />
+              <ul className="space-y-0.5">
+                {urlWarnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            </div>
             <button
               type="button"
-              onClick={handleClearContext}
-              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-full border border-[#bdc9ca] bg-white px-3 py-1 font-bold text-[#3e494a] hover:text-[#181c1d]"
+              onClick={() => setUrlWarnings([])}
+              className="cursor-pointer font-bold underline"
             >
-              <X className="h-3.5 w-3.5" />
-              Clear
+              Dismiss
             </button>
-          ) : null}
+          </div>
+        ) : null}
+
+        {/* Context-Aware Origin Controls */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f7fafa] px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <Compass className="h-4 w-4 shrink-0 text-[#006067]" />
+            {input.entryContext ? (
+              <span className="text-[#181c1d]">
+                <strong>Originating Context:</strong>{" "}
+                <span className="font-bold text-[#006067]">
+                  {input.entryContext.label}
+                </span>{" "}
+                ({input.entryContext.kind}) — treated as an advisory starting
+                preference.
+              </span>
+            ) : (
+              <span className="text-[#3e494a]">
+                <strong>No service/product context preset.</strong> Optionally
+                choose one or answer Step 1 from scratch.
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="context-preference-select" className="sr-only">
+              Switch originating service or product preference
+            </label>
+            <select
+              id="context-preference-select"
+              value={contextSelectValue}
+              onChange={(e) => handleChangeContextValue(e.target.value)}
+              className="min-h-[38px] rounded-xl border border-[#bdc9ca] bg-white px-3 py-1 text-xs font-semibold text-[#181c1d]"
+            >
+              <option value="">General discovery (no preset)</option>
+              <optgroup label="Proprietary SaaS Products">
+                {CYNBIT_PRODUCTS.map((p) => (
+                  <option key={p.id} value={`product:${p.id}`}>
+                    Product: {p.name}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Cynbit Services">
+                {CYNBIT_SERVICES.map((s) => (
+                  <option key={s.id} value={`service:${s.id}`}>
+                    Service: {s.name}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+
+            {input.entryContext ? (
+              <button
+                type="button"
+                onClick={handleClearContext}
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-xl border border-[#bdc9ca] bg-white px-3 py-1 font-bold text-[#3e494a] hover:text-[#181c1d]"
+              >
+                <X className="h-3.5 w-3.5" />
+                Clear
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -454,8 +637,8 @@ export function BlueprintWorkspace({
           aria-labelledby="tab-guided"
           className="mt-6 space-y-6"
         >
-          {/* 3 Reviewer Demo Scenarios */}
-          <div className="rounded-2xl border border-[#bdc9ca]/45 bg-[#f1f4f4] p-4">
+          {/* Reviewer Demo Scenarios + Opt-In Draft Controls */}
+          <div className="no-print rounded-2xl border border-[#bdc9ca]/45 bg-[#f1f4f4] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[#774e00]" />
@@ -465,7 +648,7 @@ export function BlueprintWorkspace({
               </div>
               {activeScenarioId ? (
                 <span className="text-[11px] font-semibold text-[#006067]">
-                  Scenario loaded — click Steps 1–3 below to edit any answer
+                  Scenario loaded — edit any field in Steps 1–3 or Live Summary
                 </span>
               ) : null}
             </div>
@@ -484,7 +667,7 @@ export function BlueprintWorkspace({
                         : "border-[#bdc9ca]/60 bg-white hover:border-[#006067]/60"
                     }`}
                   >
-                    <span className="inline-block rounded-full bg-[#ffddb3] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#291800]">
+                    <span className="inline-block rounded bg-[#ffddb3] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#291800]">
                       {scenario.badge}
                     </span>
                     <span className="mt-1.5 block font-[family-name:var(--font-plus-jakarta)] text-xs font-extrabold text-[#181c1d]">
@@ -497,45 +680,81 @@ export function BlueprintWorkspace({
                 );
               })}
             </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#bdc9ca]/40 pt-3 text-xs">
+              <label className="flex cursor-pointer items-center gap-2 text-[#181c1d]">
+                <input
+                  type="checkbox"
+                  checked={saveDraftOptIn}
+                  onChange={(e) => handleToggleSaveDraft(e.target.checked)}
+                  className="h-4 w-4 accent-[#006067]"
+                />
+                <span>
+                  Opt in: save non-sensitive selections locally (excludes text
+                  notes &amp; contact info)
+                </span>
+              </label>
+
+              <button
+                type="button"
+                onClick={handleResetDiscovery}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#bdc9ca] bg-white px-2.5 py-1 text-[11px] font-bold text-[#3e494a] hover:border-[#006067] hover:text-[#181c1d]"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                Reset Discovery
+              </button>
+            </div>
           </div>
 
-          {/* 4-Step Progress Bar */}
-          <nav aria-label="Discovery progress" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {STEP_LABELS.map((item) => {
-              const isCurrent = step === item.step;
-              const isReachable = item.step <= 3 || blueprint !== null;
-              const displayLabel =
-                item.step === 4 && isBlueprintStale
-                  ? "4. Blueprint (Refresh)"
-                  : item.label;
+          {/* Animated Step Progress Indicator */}
+          <div className="no-print space-y-2">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#f1f4f4]">
+              <div
+                className="h-full rounded-full bg-[#006067] transition-all duration-200"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
 
-              return (
-                <button
-                  key={item.step}
-                  type="button"
-                  disabled={!isReachable}
-                  aria-current={isCurrent ? "step" : undefined}
-                  onClick={() => {
-                    if (isReachable) goToStep(item.step);
-                  }}
-                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-bold transition ${
-                    isCurrent
-                      ? "border-[#006067] bg-[#006067] text-white"
-                      : isReachable
-                        ? "cursor-pointer border-[#bdc9ca]/60 bg-[#f7fafa] text-[#181c1d] hover:border-[#006067]"
-                        : "cursor-not-allowed border-[#bdc9ca]/35 bg-[#f7fafa] text-[#3e494a]/50"
-                  }`}
-                >
-                  {displayLabel}
-                </button>
-              );
-            })}
-          </nav>
+            <nav
+              aria-label="Discovery progress"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+            >
+              {STEP_LABELS.map((item) => {
+                const isCurrent = step === item.step;
+                const isReachable = item.step <= 3 || blueprint !== null;
+                const displayLabel =
+                  item.step === 4 && isBlueprintStale
+                    ? "4. Blueprint (Refresh)"
+                    : item.label;
+
+                return (
+                  <button
+                    key={item.step}
+                    type="button"
+                    disabled={!isReachable}
+                    aria-current={isCurrent ? "step" : undefined}
+                    onClick={() => {
+                      if (isReachable) goToStep(item.step);
+                    }}
+                    className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-bold transition ${
+                      isCurrent
+                        ? "border-[#006067] bg-[#006067] text-white"
+                        : isReachable
+                          ? "cursor-pointer border-[#bdc9ca]/60 bg-[#f7fafa] text-[#181c1d] hover:border-[#006067]"
+                          : "cursor-not-allowed border-[#bdc9ca]/35 bg-[#f7fafa] text-[#3e494a]/50"
+                    }`}
+                  >
+                    {displayLabel}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
 
           {isBlueprintStale && step !== 4 ? (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#774e00]/25 bg-[#ffddb3]/45 px-4 py-2.5 text-xs text-[#291800]"
+              className="no-print flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#774e00]/25 bg-[#ffddb3]/45 px-4 py-2.5 text-xs text-[#291800]"
             >
               <span>
                 Answers changed since your previous blueprint. Regenerate when
@@ -551,70 +770,100 @@ export function BlueprintWorkspace({
             </div>
           ) : null}
 
-          {/* Active Step Content */}
-          {step === 1 ? (
-            <DiscoveryStep1
-              input={input}
-              errorMessage={step1Error}
-              onToggleObjective={handleToggleObjective}
-              onChangeIndustry={handleChangeIndustry}
-              onChangeIndustryOther={handleChangeIndustryOther}
-              onChangeMaturity={handleChangeMaturity}
-              onContinue={() => {
-                if (input.objectives.length === 0) {
-                  setStep1Error("Please select at least one goal or 'Not sure yet'.");
-                  return;
-                }
-                setStep1Error(undefined);
-                goToStep(2);
-              }}
-              headingRef={step1HeadingRef}
-            />
-          ) : null}
+          {/* Steps 1–3 with Live Blueprint Summary Panel; Step 4 full width */}
+          {step <= 3 ? (
+            <div className="no-print grid items-start gap-6 lg:grid-cols-12">
+              <div key={step} className={`lg:col-span-8 ${stepMotionClass}`}>
+                {/* Mobile expandable live summary */}
+                <div className="mb-5 lg:hidden">
+                  <LiveSummaryPanel
+                    summary={liveSummary}
+                    entryContext={input.entryContext}
+                    currentStep={step}
+                    isStale={isBlueprintStale}
+                    onEditStep={(target) => goToStep(target)}
+                  />
+                </div>
 
-          {step === 2 ? (
-            <DiscoveryStep2
-              adaptive={input.adaptive}
-              activeGroups={activeAdaptiveGroups}
-              onToggleChannel={handleToggleChannel}
-              onUpdateAdaptive={handleUpdateAdaptive}
-              onBack={() => goToStep(1)}
-              onContinue={() => goToStep(3)}
-              headingRef={step2HeadingRef}
-            />
-          ) : null}
+                {step === 1 ? (
+                  <DiscoveryStep1
+                    input={input}
+                    errorMessage={step1Error}
+                    onToggleObjective={handleToggleObjective}
+                    onChangeIndustry={handleChangeIndustry}
+                    onChangeIndustryOther={handleChangeIndustryOther}
+                    onChangeMaturity={handleChangeMaturity}
+                    onContinue={() => {
+                      if (input.objectives.length === 0) {
+                        setStep1Error(
+                          "Please select at least one goal or 'Not sure yet'."
+                        );
+                        return;
+                      }
+                      setStep1Error(undefined);
+                      goToStep(2);
+                    }}
+                    headingRef={step1HeadingRef}
+                  />
+                ) : null}
 
-          {step === 3 ? (
-            <DiscoveryStep3
-              input={input}
-              isSubmitting={isGenerating}
-              errorMessage={step3Error}
-              onUpdateField={handleUpdateStep3Field}
-              onBack={() => goToStep(2)}
-              onGenerate={() => void runRecommendationRequest(input)}
-              headingRef={step3HeadingRef}
-            />
-          ) : null}
+                {step === 2 ? (
+                  <DiscoveryStep2
+                    adaptive={input.adaptive}
+                    activeGroups={activeAdaptiveGroups}
+                    onToggleChannel={handleToggleChannel}
+                    onUpdateAdaptive={handleUpdateAdaptive}
+                    onBack={() => goToStep(1)}
+                    onContinue={() => goToStep(3)}
+                    headingRef={step2HeadingRef}
+                  />
+                ) : null}
 
-          {step === 4 ? (
-            <BlueprintResultView
-              blueprint={blueprint}
-              isLoading={isGenerating}
-              isStale={isBlueprintStale}
-              errorMessage={apiError}
-              entryContext={input.entryContext}
-              onRetry={() => void runRecommendationRequest(input)}
-              onEditStep={(target) => goToStep(target)}
-              headingRef={step4HeadingRef}
-            />
-          ) : null}
+                {step === 3 ? (
+                  <DiscoveryStep3
+                    input={input}
+                    isSubmitting={isGenerating}
+                    errorMessage={step3Error}
+                    onUpdateField={handleUpdateStep3Field}
+                    onBack={() => goToStep(2)}
+                    onGenerate={() => void runRecommendationRequest(input)}
+                    headingRef={step3HeadingRef}
+                  />
+                ) : null}
+              </div>
+
+              {/* Desktop Sticky Live Summary */}
+              <div className="hidden lg:col-span-4 lg:block">
+                <LiveSummaryPanel
+                  summary={liveSummary}
+                  entryContext={input.entryContext}
+                  currentStep={step}
+                  isStale={isBlueprintStale}
+                  onEditStep={(target) => goToStep(target)}
+                />
+              </div>
+            </div>
+          ) : (
+            <div key="step-4" className={stepMotionClass}>
+              <BlueprintResultView
+                blueprint={blueprint}
+                isLoading={isGenerating}
+                isStale={isBlueprintStale}
+                errorMessage={apiError}
+                entryContext={input.entryContext}
+                onRetry={() => void runRecommendationRequest(input)}
+                onEditStep={(target) => goToStep(target)}
+                headingRef={step4HeadingRef}
+              />
+            </div>
+          )}
         </div>
       ) : (
         <div
           id="panel-quick"
           role="tabpanel"
           aria-labelledby="tab-quick"
-          className="mt-6"
+          className="no-print mt-6"
         >
           <QuickInquiryForm
             entryContext={input.entryContext}

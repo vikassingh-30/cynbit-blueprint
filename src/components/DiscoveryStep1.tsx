@@ -1,4 +1,18 @@
-import { Check } from "lucide-react";
+import {
+  Bot,
+  Building2,
+  Check,
+  Cloud,
+  Cpu,
+  FileSpreadsheet,
+  GraduationCap,
+  HelpCircle,
+  LayoutGrid,
+  PhoneCall,
+  RefreshCw,
+  Star,
+  TrendingUp,
+} from "lucide-react";
 import {
   INDUSTRY_OPTIONS,
   MATURITY_OPTIONS,
@@ -10,6 +24,24 @@ import type {
   IndustryId,
   MaturityId,
 } from "@/types/blueprint";
+
+const OBJECTIVE_ICONS: Record<
+  BusinessObjectiveId,
+  React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>
+> = {
+  "lead-automation": Bot,
+  "document-processing": FileSpreadsheet,
+  "voice-support": PhoneCall,
+  "embed-ai": Cpu,
+  "build-platform": LayoutGrid,
+  "scale-cloud": Cloud,
+  "modernize-legacy": RefreshCw,
+  "property-operations": Building2,
+  "reputation-management": Star,
+  "career-skill-platform": GraduationCap,
+  "search-conversion": TrendingUp,
+  unsure: HelpCircle,
+};
 
 interface DiscoveryStep1Props {
   input: DiscoveryInput;
@@ -46,9 +78,9 @@ export function DiscoveryStep1({
           What outcome are you trying to achieve?
         </h3>
         <p className="mt-1 text-sm text-[#3e494a]">
-          Select up to 4 goals in plain business terms, or pick{" "}
+          Select up to 4 goals in plain business language, or pick{" "}
           <span className="font-semibold text-[#181c1d]">Not sure yet</span> to
-          explore options step by step.
+          explore step by step.
         </p>
       </div>
 
@@ -59,13 +91,14 @@ export function DiscoveryStep1({
         <div className="grid gap-3 sm:grid-cols-2">
           {OBJECTIVE_OPTIONS.map((option) => {
             const selected = input.objectives.includes(option.id);
+            const Icon = OBJECTIVE_ICONS[option.id];
             return (
               <label
                 key={option.id}
-                className={`flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border p-4 transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
+                className={`group flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 sm:p-4 ${
                   selected
                     ? "border-[#006067] bg-[#006067]/5 ring-1 ring-[#006067]"
-                    : "border-[#bdc9ca]/60 bg-[#f7fafa] hover:border-[#006067]/50 hover:bg-white"
+                    : "border-[#bdc9ca]/65 bg-[#f7fafa] hover:border-[#006067]/55 hover:bg-white"
                 }`}
               >
                 <input
@@ -76,13 +109,17 @@ export function DiscoveryStep1({
                 />
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-xs ${
+                  className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition ${
                     selected
                       ? "border-[#006067] bg-[#006067] text-white"
-                      : "border-[#bdc9ca] bg-white text-transparent"
+                      : "border-[#bdc9ca]/70 bg-white text-[#006067] group-hover:border-[#006067]/50"
                   }`}
                 >
-                  <Check className="h-3.5 w-3.5" />
+                  {selected ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    <Icon className="h-4 w-4" aria-hidden />
+                  )}
                 </span>
                 <span className="space-y-0.5">
                   <span className="block text-sm font-bold text-[#181c1d]">
@@ -147,7 +184,7 @@ export function DiscoveryStep1({
         <legend className="text-sm font-bold text-[#181c1d]">
           Current business or technical maturity
         </legend>
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-2.5 sm:grid-cols-2">
           {MATURITY_OPTIONS.map((option) => {
             const selected = input.maturity === option.id;
             return (
@@ -156,7 +193,7 @@ export function DiscoveryStep1({
                 className={`flex min-h-[44px] cursor-pointer items-start gap-2.5 rounded-2xl border p-3.5 transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
                   selected
                     ? "border-[#006067] bg-[#006067]/5 ring-1 ring-[#006067]"
-                    : "border-[#bdc9ca]/60 bg-[#f7fafa] hover:border-[#006067]/50 hover:bg-white"
+                    : "border-[#bdc9ca]/65 bg-[#f7fafa] hover:border-[#006067]/55 hover:bg-white"
                 }`}
               >
                 <input

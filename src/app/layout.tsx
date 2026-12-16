@@ -15,9 +15,9 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Cynbit Blueprint — Project Discovery & Requirement Builder (Prototype)",
+  title: "Cynbit Blueprint — Project Discovery & Solution Architect (Prototype)",
   description:
-    "Independent technical assessment prototype proposing an optional guided project discovery experience for Cynbit Technologies' The Blueprint inquiry flow.",
+    "Independent technical assessment prototype enhancing Cynbit Technologies' The Blueprint inquiry flow with guided discovery, conceptual solution architecture, and structured project briefs.",
 };
 
 export default function RootLayout({
@@ -30,21 +30,21 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#f7fafa] text-[#181c1d] antialiased">
         <a
           href="#blueprint-builder"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-[#006067] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-md"
+          className="no-print sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-[#006067] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-md"
         >
           Skip to The Blueprint workspace
         </a>
         <div
           role="region"
           aria-label="Prototype disclaimer"
-          className="border-b border-[#774e00]/15 bg-[#ffddb3]/65 px-4 py-2 text-center text-xs font-medium text-[#291800]"
+          className="no-print border-b border-[#774e00]/15 bg-[#ffddb3]/60 px-3 py-1.5 text-center text-[11px] font-medium text-[#291800] sm:px-4 sm:text-xs"
         >
           <span className="font-bold uppercase tracking-wider">
             Assessment Prototype
           </span>{" "}
-          — Independent developer assessment project inspired by{" "}
+          — Independent project inspired by{" "}
           <span className="font-semibold">cynbit.in</span>. Not an official
-          Cynbit Technologies service; no inquiries are transmitted or stored.
+          Cynbit Technologies service; no personal data is transmitted or stored.
         </div>
         {children}
       </body>

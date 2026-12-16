@@ -17,27 +17,125 @@
   --color-outline: #bdc9ca;
 }
 
+:root {
+  --cb-surface: #f7fafa;
+  --cb-surface-low: #f1f4f4;
+  --cb-surface-card: #ffffff;
+  --cb-ink: #181c1d;
+  --cb-ink-muted: #3e494a;
+  --cb-teal: #006067;
+  --cb-teal-hover: #007b83;
+  --cb-teal-soft: #e6f2f3;
+  --cb-gold: #774e00;
+  --cb-gold-soft: #ffddb3;
+  --cb-gold-ink: #291800;
+  --cb-border: rgba(189, 201, 202, 0.55);
+  --cb-radius-card: 1.5rem;
+  --cb-radius-control: 0.75rem;
+  --cb-shadow-sm: 0 1px 2px rgba(24, 28, 29, 0.04);
+  --cb-shadow-md: 0 8px 24px -12px rgba(0, 96, 103, 0.14);
+}
+
 html {
-  background-color: #f7fafa;
-  color: #181c1d;
+  background-color: var(--cb-surface);
+  color: var(--cb-ink);
   scroll-behavior: smooth;
 }
 
 body {
   font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  background-color: #f7fafa;
-  color: #181c1d;
+  background-color: var(--cb-surface);
+  color: var(--cb-ink);
   overflow-x: hidden;
 }
 
 :focus-visible {
-  outline: 2px solid #006067;
+  outline: 2px solid var(--cb-teal);
   outline-offset: 2px;
+}
+
+/* Subtle engineering blueprint background grid */
+.cb-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(0, 96, 103, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 96, 103, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Direction-aware step transitions (composited transform & opacity only) */
+@keyframes cbStepForward {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cbStepBackward {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cbFadeEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cbFlowDash {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cb-step-forward {
+  animation: cbStepForward 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cb-step-backward {
+  animation: cbStepBackward 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cb-hero-enter {
+  animation: cbFadeEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cb-flow-path {
+  stroke-dasharray: 5 5;
+  animation: cbFlowDash 1.8s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .cb-step-forward,
+  .cb-step-backward,
+  .cb-hero-enter {
+    animation: none;
+  }
+
+  .cb-flow-path {
+    animation: none;
+    stroke-dasharray: none;
   }
 
   *,
@@ -46,5 +144,42 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Native printable executive report layout */
+.print-only {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #181c1d !important;
+    font-size: 10.5pt;
+    overflow: visible !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+
+  .print-exact {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }

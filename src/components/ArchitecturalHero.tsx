@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { getGsapWithScrollTrigger, isMotionDisabledInDom } from "@/lib/motion/gsapConfig";
 import { useMotionPreference } from "./MotionProvider";
 
 const HeroCanvas3D = nextDynamic(
@@ -86,48 +85,35 @@ export function ArchitecturalHero() {
     HERO_PREVIEW_TRACKS[0];
 
   useEffect(() => {
-    if (prefersReducedMotion || isMotionDisabledInDom()) {
+    const reducedDom =
+      prefersReducedMotion ||
+      document.documentElement.getAttribute("data-motion") === "reduced";
+    if (reducedDom) {
       queueMicrotask(() => setEnable3DCanvas(false));
       return;
     }
 
-    const canRun3D = window.innerWidth >= 640;
+    if (window.innerWidth < 640) return;
+
     let cancelled = false;
     let timeoutId: number | undefined;
     let idleId: number | undefined;
 
-    if (canRun3D) {
-      const start3D = () => {
-        if (!cancelled) setEnable3DCanvas(true);
-      };
-      const win = window as Window & {
-        requestIdleCallback?: (
-          cb: () => void,
-          opts?: { timeout: number }
-        ) => number;
-        cancelIdleCallback?: (id: number) => void;
-      };
-      if (typeof win.requestIdleCallback === "function") {
-        idleId = win.requestIdleCallback(start3D, { timeout: 500 });
-      } else {
-        timeoutId = window.setTimeout(start3D, 250);
-      }
+    const start3D = () => {
+      if (!cancelled) setEnable3DCanvas(true);
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number }
+      ) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      idleId = win.requestIdleCallback(start3D, { timeout: 650 });
+    } else {
+      timeoutId = window.setTimeout(start3D, 300);
     }
-
-    const g = getGsapWithScrollTrigger();
-    const root = heroSectionRef.current;
-    const ctx =
-      g && root
-        ? g.gsap.context(() => {
-            g.gsap.from(".hero-choreo-item", {
-              y: 18,
-              duration: 0.55,
-              stagger: 0.08,
-              ease: "power3.out",
-              clearProps: "transform",
-            });
-          }, root)
-        : null;
 
     return () => {
       cancelled = true;
@@ -137,7 +123,6 @@ export function ArchitecturalHero() {
           window as Window & { cancelIdleCallback?: (id: number) => void }
         ).cancelIdleCallback?.(idleId);
       }
-      ctx?.revert();
     };
   }, [prefersReducedMotion]);
 
@@ -226,8 +211,8 @@ export function ArchitecturalHero() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left Editorial Column (Full immediate SSR readability + GSAP stagger motion) */}
-          <div className="lg:col-span-6">
+            {/* Left Editorial Column (Immediate SSR LCP visibility + smooth CSS entrance) */}
+          <div className="cb-hero-enter lg:col-span-6">
             <div className="hero-choreo-item">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffddb3]/35 bg-[#ffddb3]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#ffddb3]">
                 <Sparkles className="h-3.5 w-3.5 text-[#ffddb3]" aria-hidden="true" />
@@ -268,7 +253,7 @@ export function ArchitecturalHero() {
               <button
                 type="button"
                 onClick={handleTriggerTour}
-                className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full border border-[#5eead4]/45 bg-[#06282c]/80 px-5 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#5eead4] hover:bg-[#00454a] sm:text-sm"
+                className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full border border-[#5eead4]/45 bg-[#06282c]/90 px-5 py-2.5 text-xs font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:border-[#5eead4] hover:bg-[#00454a] sm:text-sm"
               >
                 <PlayCircle className="h-4 w-4 text-[#5eead4]" aria-hidden="true" />
                 Explore a 90-second interactive demo
@@ -291,15 +276,15 @@ export function ArchitecturalHero() {
               <span className="text-[#5eead4]">•</span>
               <span>Deterministic Rule Engine (Zero Paid AI APIs)</span>
               <span className="text-[#5eead4]">•</span>
-              <span>Zero PII Stored</span>
+              <span>Stateless Demo Only • No Server PII Retention</span>
             </div>
           </div>
 
-          {/* Right Floating Glass HUD Pipeline Overlay anchored in front of WebGL Space */}
-          <div className="hero-choreo-item lg:col-span-6">
+          {/* Right Translucent HUD Panel framing WebGL 3D Scene Perimeter */}
+          <div className="cb-hero-enter lg:col-span-6">
             <div
               aria-label="Interactive architectural preview showing how business goals flow into Cynbit Blueprint recommendations, workflow nodes, and project briefs"
-              className="relative overflow-hidden rounded-[1.75rem] border border-[#5eead4]/30 bg-[#051f23]/82 p-4 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.8)] backdrop-blur-md sm:p-6"
+              className="relative overflow-hidden rounded-[1.75rem] border border-[#5eead4]/40 bg-[#041b1e]/72 p-4 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] sm:p-6"
               style={
                 prefersReducedMotion
                   ? undefined

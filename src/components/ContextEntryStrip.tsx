@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
-import { getGsapWithScrollTrigger, isMotionDisabledInDom } from "@/lib/motion/gsapConfig";
 import { useMotionPreference } from "./MotionProvider";
 
 const CONTEXT_ENTRY_DEMOS = [
@@ -53,28 +52,56 @@ export function ContextEntryStrip() {
   const rootRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion || isMotionDisabledInDom()) return;
-    const g = getGsapWithScrollTrigger();
+    const reducedDom =
+      prefersReducedMotion ||
+      document.documentElement.getAttribute("data-motion") === "reduced";
+    if (reducedDom || window.innerWidth < 640) return;
+
     const root = rootRef.current;
-    if (!g || !root) return;
+    if (!root) return;
 
-    const ctx = g.gsap.context(() => {
-      g.gsap.from(".context-entry-card", {
-        y: 22,
-        scale: 0.98,
-        duration: 0.5,
-        stagger: 0.06,
-        ease: "power2.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: root,
-          start: "top 85%",
-          once: true,
-        },
-      });
-    }, root);
+    let cancelled = false;
+    let revertFn: (() => void) | undefined;
 
-    return () => ctx.revert();
+    const initScroll = async () => {
+      const g = (await import("@/lib/motion/gsapConfig")).getGsapWithScrollTrigger();
+      if (cancelled || !g || !root) return;
+
+      const ctx = g.gsap.context(() => {
+        g.gsap.from(".context-entry-card", {
+          y: 22,
+          scale: 0.98,
+          duration: 0.5,
+          stagger: 0.06,
+          ease: "power2.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: root,
+            start: "top 85%",
+            once: true,
+          },
+        });
+      }, root);
+
+      revertFn = () => ctx.revert();
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          observer.disconnect();
+          void initScroll();
+        }
+      },
+      { rootMargin: "260px" }
+    );
+    observer.observe(root);
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      revertFn?.();
+    };
   }, [prefersReducedMotion]);
 
   return (

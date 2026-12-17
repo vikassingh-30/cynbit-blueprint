@@ -73,59 +73,59 @@ export function HeroCanvas3D({
     const disposables: Array<{ dispose: () => void }> = [];
 
     const rootGroup = new THREE.Group();
-    rootGroup.position.x = width >= 900 ? 1.55 : 0;
+    rootGroup.position.x = width >= 900 ? 0.55 : 0;
     scene.add(rootGroup);
 
     // Subtle 3D blueprint plane grid
-    const gridHelper = new THREE.GridHelper(13, 18, 0x14b8a6, 0x0f5f66);
+    const gridHelper = new THREE.GridHelper(14, 18, 0x2dd4bf, 0x0f5f66);
     gridHelper.position.set(0, -1.9, -1.2);
     gridHelper.rotation.x = 0.28;
     const gridMat = gridHelper.material;
     if (Array.isArray(gridMat)) {
       for (const m of gridMat) {
         m.transparent = true;
-        m.opacity = 0.22;
+        m.opacity = 0.26;
         disposables.push(m);
       }
     } else {
       gridMat.transparent = true;
-      gridMat.opacity = 0.22;
+      gridMat.opacity = 0.26;
       disposables.push(gridMat);
     }
     disposables.push(gridHelper.geometry);
     rootGroup.add(gridHelper);
 
-    // Dual orbiting orbital rings
-    const outerRingGeo = new THREE.TorusGeometry(2.75, 0.015, 8, 96);
+    // Dual wider orbiting orbital rings framing the HUD perimeter
+    const outerRingGeo = new THREE.TorusGeometry(3.35, 0.02, 8, 84);
     const outerRingMat = new THREE.MeshBasicMaterial({
       color: 0x5eead4,
       transparent: true,
-      opacity: 0.38,
+      opacity: 0.56,
     });
     const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
-    outerRing.rotation.x = Math.PI * 0.38;
+    outerRing.rotation.x = Math.PI * 0.36;
     outerRing.rotation.y = -0.25;
     rootGroup.add(outerRing);
     disposables.push(outerRingGeo, outerRingMat);
 
-    const goldRingGeo = new THREE.TorusGeometry(2.05, 0.018, 8, 80);
+    const goldRingGeo = new THREE.TorusGeometry(2.45, 0.022, 8, 72);
     const goldRingMat = new THREE.MeshBasicMaterial({
       color: 0xffddb3,
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.65,
     });
     const goldRing = new THREE.Mesh(goldRingGeo, goldRingMat);
-    goldRing.rotation.x = -Math.PI * 0.32;
+    goldRing.rotation.x = -Math.PI * 0.31;
     goldRing.rotation.z = 0.4;
     rootGroup.add(goldRing);
     disposables.push(goldRingGeo, goldRingMat);
 
-    // 4 architectural node formations (Intake -> Core -> Guardrail -> Delivery)
+    // 4 architectural node formations spread cleanly around open canvas & perimeter
     const nodePositions = [
-      new THREE.Vector3(-2.3, 0.85, -0.3),
-      new THREE.Vector3(-0.3, 0.15, 0.65),
-      new THREE.Vector3(1.1, -0.65, -0.2),
-      new THREE.Vector3(2.45, 0.7, 0.35),
+      new THREE.Vector3(-2.6, 1.45, 0.25),
+      new THREE.Vector3(-0.35, -0.55, 1.05),
+      new THREE.Vector3(1.45, 1.55, -0.15),
+      new THREE.Vector3(3.15, -0.75, 0.45),
     ];
 
     const nodeColors = [0x5eead4, 0xffddb3, 0x2dd4bf, 0xffffff];
@@ -143,12 +143,12 @@ export function HeroCanvas3D({
 
       const coreGeo =
         idx === 1
-          ? new THREE.OctahedronGeometry(0.46, 0)
-          : new THREE.IcosahedronGeometry(0.32, 0);
+          ? new THREE.OctahedronGeometry(0.48, 0)
+          : new THREE.IcosahedronGeometry(0.35, 0);
       const coreMat = new THREE.MeshBasicMaterial({
         color: nodeColors[idx],
         transparent: true,
-        opacity: idx === 1 ? 0.82 : 0.65,
+        opacity: idx === 1 ? 0.9 : 0.78,
       });
       const coreMesh = new THREE.Mesh(coreGeo, coreMat);
       group.add(coreMesh);
@@ -214,12 +214,12 @@ export function HeroCanvas3D({
     }> = [];
 
     curves.forEach((curve, idx) => {
-      const pts = curve.getPoints(48);
+      const pts = curve.getPoints(32);
       const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
       const lineMat = new THREE.LineBasicMaterial({
         color: idx === 3 ? 0xffddb3 : 0x5eead4,
         transparent: true,
-        opacity: idx === 3 ? 0.42 : 0.62,
+        opacity: idx === 3 ? 0.65 : 0.78,
       });
       const line = new THREE.Line(lineGeo, lineMat);
       rootGroup.add(line);
@@ -242,11 +242,11 @@ export function HeroCanvas3D({
     });
 
     // Ambient volumetric particle constellation
-    const particleCount = 140;
+    const particleCount = 96;
     const particlePositions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
-      particlePositions[i * 3] = (Math.sin(i * 17.3) * 0.5 + (i % 7) / 7 - 0.5) * 9;
-      particlePositions[i * 3 + 1] = Math.cos(i * 11.7) * 2.8;
+      particlePositions[i * 3] = (Math.sin(i * 17.3) * 0.5 + (i % 7) / 7 - 0.5) * 9.5;
+      particlePositions[i * 3 + 1] = Math.cos(i * 11.7) * 2.9;
       particlePositions[i * 3 + 2] = (Math.sin(i * 5.9) - 0.2) * 3.6;
     }
     const particleGeo = new THREE.BufferGeometry();
@@ -256,9 +256,9 @@ export function HeroCanvas3D({
     );
     const particleMat = new THREE.PointsMaterial({
       color: 0x99f6e4,
-      size: 0.045,
+      size: 0.072,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.85,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
     rootGroup.add(particles);
@@ -292,7 +292,7 @@ export function HeroCanvas3D({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
-      rootGroup.position.x = w >= 900 ? 1.55 : 0;
+      rootGroup.position.x = w >= 900 ? 0.55 : 0;
     };
     window.addEventListener("resize", handleResize);
 

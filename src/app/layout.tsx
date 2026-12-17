@@ -43,9 +43,11 @@ export default function RootLayout({
           <span className="font-bold uppercase tracking-wider">
             Assessment Prototype
           </span>{" "}
-          — Independent project inspired by{" "}
-          <span className="font-semibold">cynbit.in</span>. Not an official
-          Cynbit Technologies service; no personal data is transmitted or stored.
+          — Inspired by{" "}
+          <span className="font-semibold">cynbit.in</span>. Temporary
+          stateless API processing only; simulated inquiries never transmit to
+          Cynbit or save on servers; optional local drafts store non-sensitive
+          selections only.
         </div>
         <MotionProvider>{children}</MotionProvider>
       </body>

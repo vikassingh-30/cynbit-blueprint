@@ -693,8 +693,9 @@ export function BlueprintResultView({
                   Optional: Preview Guided Inquiry Submission
                 </h4>
                 <p className="mt-0.5 text-xs text-[#3e494a]">
-                  Use fictional contact details to test server-side Zod
-                  validation. Nothing is saved or transmitted.
+                  Use fictional contact details to test stateless server-side
+                  Zod validation. Requests process temporarily in memory without
+                  database storage or transmission to Cynbit.
                 </p>
               </div>
 

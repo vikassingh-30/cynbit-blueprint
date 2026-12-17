@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowRight, CheckCircle2, Cpu, FileWarning, Layers, Network } from "lucide-react";
-import { getGsapWithScrollTrigger, isMotionDisabledInDom } from "@/lib/motion/gsapConfig";
 import { useMotionPreference } from "./MotionProvider";
 
 export function StorytellingPipeline() {
@@ -10,92 +9,120 @@ export function StorytellingPipeline() {
   const containerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion || isMotionDisabledInDom()) return;
-    const g = getGsapWithScrollTrigger();
+    const reducedDom =
+      prefersReducedMotion ||
+      document.documentElement.getAttribute("data-motion") === "reduced";
+    if (reducedDom || window.innerWidth < 640) return;
+
     const root = containerRef.current;
-    if (!g || !root) return;
+    if (!root) return;
 
-    const ctx = g.gsap.context(() => {
-      // Animate heading reveal cleanly (preserve contrast >= 4.5:1 at every scroll position)
-      g.gsap.from(".story-head-reveal", {
-        y: 22,
-        duration: 0.6,
-        stagger: 0.09,
-        ease: "power2.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: root,
-          start: "top 86%",
-          once: true,
-        },
-      });
+    let cancelled = false;
+    let revertFn: (() => void) | undefined;
 
-      // Scroll-scrubbed connector spine line drawing vertically as user scrolls
-      const spine = root.querySelector<SVGPathElement>(".story-spine-path");
-      if (spine && typeof spine.getTotalLength === "function") {
-        const len = spine.getTotalLength();
-        g.gsap.set(spine, { strokeDasharray: len, strokeDashoffset: len });
-        g.gsap.to(spine, {
-          strokeDashoffset: 0,
+    const initScroll = async () => {
+      const g = (await import("@/lib/motion/gsapConfig")).getGsapWithScrollTrigger();
+      if (cancelled || !g || !root) return;
+
+      const ctx = g.gsap.context(() => {
+        // Animate heading reveal cleanly (preserve contrast >= 4.5:1 at every scroll position)
+        g.gsap.from(".story-head-reveal", {
+          y: 22,
+          duration: 0.6,
+          stagger: 0.09,
+          ease: "power2.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: root,
+            start: "top 86%",
+            once: true,
+          },
+        });
+
+        // Scroll-scrubbed connector spine line drawing vertically as user scrolls
+        const spine = root.querySelector<SVGPathElement>(".story-spine-path");
+        if (spine && typeof spine.getTotalLength === "function") {
+          const len = spine.getTotalLength();
+          g.gsap.set(spine, { strokeDasharray: len, strokeDashoffset: len });
+          g.gsap.to(spine, {
+            strokeDashoffset: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".story-stages-grid",
+              start: "top 82%",
+              end: "bottom 70%",
+              scrub: 0.5,
+            },
+          });
+        }
+
+        // Opposing horizontal directional stage entrances + depth lift
+        const leftStages = root.querySelectorAll(".story-stage-left");
+        leftStages.forEach((el) => {
+          g.gsap.from(el, {
+            x: -34,
+            y: 18,
+            scale: 0.97,
+            duration: 0.65,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              once: true,
+            },
+          });
+        });
+
+        const rightStages = root.querySelectorAll(".story-stage-right");
+        rightStages.forEach((el) => {
+          g.gsap.from(el, {
+            x: 34,
+            y: 18,
+            scale: 0.97,
+            duration: 0.65,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              once: true,
+            },
+          });
+        });
+
+        // Parallax background grid drift
+        g.gsap.to(".story-parallax-layer", {
+          y: -36,
           ease: "none",
           scrollTrigger: {
-            trigger: ".story-stages-grid",
-            start: "top 82%",
-            end: "bottom 70%",
-            scrub: 0.5,
+            trigger: root,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
           },
         });
-      }
+      }, root);
 
-      // Opposing horizontal directional stage entrances + depth lift
-      const leftStages = root.querySelectorAll(".story-stage-left");
-      leftStages.forEach((el) => {
-        g.gsap.from(el, {
-          x: -34,
-          y: 18,
-          scale: 0.97,
-          duration: 0.65,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 88%",
-            once: true,
-          },
-        });
-      });
+      revertFn = () => ctx.revert();
+    };
 
-      const rightStages = root.querySelectorAll(".story-stage-right");
-      rightStages.forEach((el) => {
-        g.gsap.from(el, {
-          x: 34,
-          y: 18,
-          scale: 0.97,
-          duration: 0.65,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 88%",
-            once: true,
-          },
-        });
-      });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          observer.disconnect();
+          void initScroll();
+        }
+      },
+      { rootMargin: "260px" }
+    );
+    observer.observe(root);
 
-      // Parallax background grid drift
-      g.gsap.to(".story-parallax-layer", {
-        y: -36,
-        ease: "none",
-        scrollTrigger: {
-          trigger: root,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-    }, root);
-
-    return () => ctx.revert();
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      revertFn?.();
+    };
   }, [prefersReducedMotion]);
 
   return (
@@ -171,7 +198,7 @@ export function StorytellingPipeline() {
                   Stage 01 • Unstructured Inquiry
                 </span>
                 <span className="font-mono text-[11px] font-bold text-[#774e00]">
-                  14% scoping clarity
+                  14% structured rubric coverage
                 </span>
               </div>
               <h3 className="mt-3 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-[#181c1d]">

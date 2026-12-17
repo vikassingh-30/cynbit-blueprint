@@ -1,11 +1,25 @@
+import nextDynamic from "next/dynamic";
 import Link from "next/link";
 import { ArchitecturalHero } from "@/components/ArchitecturalHero";
 import { BlueprintWorkspace } from "@/components/BlueprintWorkspace";
-import { ContextEntryStrip } from "@/components/ContextEntryStrip";
-import { InteractiveBentoShowcase } from "@/components/InteractiveBentoShowcase";
 import { Navbar } from "@/components/Navbar";
-import { StorytellingPipeline } from "@/components/StorytellingPipeline";
 import { parseBlueprintSearchParams } from "@/lib/validation/blueprint";
+
+const StorytellingPipeline = nextDynamic(() =>
+  import("@/components/StorytellingPipeline").then(
+    (mod) => mod.StorytellingPipeline
+  )
+);
+const InteractiveBentoShowcase = nextDynamic(() =>
+  import("@/components/InteractiveBentoShowcase").then(
+    (mod) => mod.InteractiveBentoShowcase
+  )
+);
+const ContextEntryStrip = nextDynamic(() =>
+  import("@/components/ContextEntryStrip").then(
+    (mod) => mod.ContextEntryStrip
+  )
+);
 
 export const dynamic = "force-dynamic";
 
@@ -54,8 +68,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <p className="mt-2">
             Independent prototype inspired by{" "}
             <span className="font-semibold text-[#ffddb3]">cynbit.in</span>. Not
-            an official Cynbit Technologies service; no inquiries are stored or
-            transmitted.{" "}
+            an official Cynbit Technologies service: temporary stateless API
+            validation runs per request, simulated inquiries never transmit to
+            Cynbit or write to a server database, and optional browser drafts
+            persist non-sensitive choices only.{" "}
             <Link
               href="/api/health"
               className="font-semibold text-[#5eead4] underline hover:text-white"

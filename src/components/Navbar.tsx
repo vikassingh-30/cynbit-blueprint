@@ -36,11 +36,11 @@ export function Navbar() {
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-[#bdc9ca]/40 bg-[#f7fafa]/98">
-      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3">
+      <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3">
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-lg pr-2 text-left"
+            className="flex items-center gap-2 rounded-lg pr-1 text-left"
           >
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#041b1e] font-[family-name:var(--font-plus-jakarta)] text-xs font-extrabold text-[#ffddb3] shadow-xs sm:h-9 sm:w-9 sm:text-sm">
               CB
@@ -49,7 +49,7 @@ export function Navbar() {
               <span className="block font-[family-name:var(--font-plus-jakarta)] text-sm font-extrabold tracking-tight text-[#181c1d] sm:text-base">
                 Cynbit Blueprint
               </span>
-              <span className="block text-[11px] font-medium text-[#3e494a]">
+              <span className="hidden text-[11px] font-medium text-[#3e494a] sm:block">
                 Discovery &amp; Architecture Prototype
               </span>
             </div>
@@ -57,7 +57,7 @@ export function Navbar() {
 
           <Link
             href="/#blueprint-builder"
-            className="inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-full bg-[#006067] px-3.5 py-1 text-xs font-bold text-white transition hover:bg-[#007b83] sm:hidden"
+            className="inline-flex min-h-[34px] shrink-0 items-center whitespace-nowrap rounded-full bg-[#006067] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#007b83] sm:hidden"
           >
             Start Building
           </Link>
@@ -65,36 +65,36 @@ export function Navbar() {
 
         <nav
           aria-label="Primary navigation"
-          className="flex flex-wrap items-center gap-x-1 gap-y-1 sm:gap-1.5"
+          className="flex flex-wrap items-center justify-between gap-x-0.5 gap-y-1 sm:justify-end sm:gap-1.5"
         >
           <Link
             href="/#scroll-story"
-            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#e6f2f3]/60 hover:text-[#00454a] sm:min-h-[38px] sm:px-2.5"
+            className="inline-flex min-h-[32px] shrink-0 items-center rounded-lg px-1.5 py-1 text-[11px] font-semibold text-[#3e494a] transition hover:bg-[#e6f2f3]/60 hover:text-[#00454a] sm:min-h-[38px] sm:px-2.5 sm:text-xs"
           >
-            How It Transforms
+            Process
           </Link>
           <Link
             href="/#blueprint-builder"
-            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#e6f2f3]/60 hover:text-[#00454a] sm:min-h-[38px] sm:px-2.5"
+            className="inline-flex min-h-[32px] shrink-0 items-center rounded-lg px-1.5 py-1 text-[11px] font-semibold text-[#3e494a] transition hover:bg-[#e6f2f3]/60 hover:text-[#00454a] sm:min-h-[38px] sm:px-2.5 sm:text-xs"
           >
             Builder
           </Link>
           <Link
             href="/#showcase"
-            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#e6f2f3]/60 hover:text-[#00454a] sm:min-h-[38px] sm:px-2.5"
+            className="inline-flex min-h-[32px] shrink-0 items-center rounded-lg px-1.5 py-1 text-[11px] font-semibold text-[#3e494a] transition hover:bg-[#e6f2f3]/60 hover:text-[#00454a] sm:min-h-[38px] sm:px-2.5 sm:text-xs"
           >
             Capabilities
           </Link>
           <Link
             href="/#context-entry"
-            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#e6f2f3]/60 hover:text-[#00454a] sm:min-h-[38px] sm:px-2.5"
+            className="inline-flex min-h-[32px] shrink-0 items-center rounded-lg px-1.5 py-1 text-[11px] font-semibold text-[#3e494a] transition hover:bg-[#e6f2f3]/60 hover:text-[#00454a] sm:min-h-[38px] sm:px-2.5 sm:text-xs"
           >
             Context
           </Link>
           <Link
             href="/evaluation"
             prefetch={false}
-            className="inline-flex min-h-[36px] shrink-0 items-center rounded-lg px-2 py-1 text-xs font-semibold text-[#3e494a] transition hover:bg-[#e6f2f3]/60 hover:text-[#00454a] sm:min-h-[38px] sm:px-2.5"
+            className="inline-flex min-h-[32px] shrink-0 items-center rounded-lg px-1.5 py-1 text-[11px] font-semibold text-[#3e494a] transition hover:bg-[#e6f2f3]/60 hover:text-[#00454a] sm:min-h-[38px] sm:px-2.5 sm:text-xs"
           >
             Evaluation
           </Link>
@@ -104,7 +104,7 @@ export function Navbar() {
             onClick={toggleReducedMotion}
             aria-pressed={prefersReducedMotion}
             title="Toggle interface motion preference"
-            className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#bdc9ca]/65 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3e494a] transition hover:border-[#006067] hover:text-[#181c1d] sm:min-h-[38px]"
+            className="inline-flex min-h-[32px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#bdc9ca]/65 bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[#3e494a] transition hover:border-[#006067] hover:text-[#181c1d] sm:min-h-[38px] sm:px-2.5 sm:text-[11px]"
           >
             {prefersReducedMotion ? (
               <Play className="h-3 w-3 text-[#006067]" aria-hidden="true" />

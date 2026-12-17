@@ -17,23 +17,23 @@ export function RoadmapTimeline({ roadmap }: RoadmapTimelineProps) {
     <section
       id="result-roadmap"
       aria-labelledby="roadmap-heading"
-      className="scroll-mt-24 rounded-2xl border border-[#bdc9ca]/55 bg-white p-5 sm:p-6"
+      className="scroll-mt-24 overflow-hidden rounded-2xl border border-[#006067]/25 bg-white shadow-sm"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2 bg-[#06282c] px-5 py-4 text-white sm:px-6">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#774e00]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#ffddb3]">
             Suggested Implementation Sequence
           </p>
           <h5
             id="roadmap-heading"
-            className="mt-1 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-[#181c1d]"
+            className="mt-1 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-white"
           >
             Personalized Planning Roadmap
           </h5>
-          <p className="mt-0.5 text-xs text-[#3e494a]">{roadmap.disclaimer}</p>
+          <p className="mt-0.5 text-xs text-[#cbe7e8]">{roadmap.disclaimer}</p>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#f1f4f4] px-2.5 py-1 text-[11px] font-bold text-[#006067]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffddb3] px-3 py-1 text-[11px] font-extrabold text-[#291800]">
           <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
           {roadmap.stages.length} Planning Stages
         </span>
@@ -43,27 +43,27 @@ export function RoadmapTimeline({ roadmap }: RoadmapTimelineProps) {
         variants={STAGGER_CONTAINER}
         initial={prefersReducedMotion ? false : "hidden"}
         animate="visible"
-        className="relative mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-5"
+        className="relative grid gap-3 bg-[#f7fafa] p-5 md:grid-cols-2 lg:grid-cols-5 sm:p-6"
       >
         {roadmap.stages.map((stage, idx) => (
           <m.li
             key={stage.stageNumber}
             variants={FADE_UP_ITEM}
-            className="relative flex flex-col justify-between rounded-xl border border-[#bdc9ca]/55 bg-[#f7fafa] p-4 transition hover:border-[#006067]/55 hover:bg-white"
+            className="relative flex flex-col justify-between rounded-xl border border-[#bdc9ca]/60 bg-white p-4 shadow-2xs transition duration-150 hover:-translate-y-0.5 hover:border-[#006067]"
           >
             <div>
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#006067] font-[family-name:var(--font-plus-jakarta)] text-xs font-extrabold text-white">
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#041b1e] font-[family-name:var(--font-plus-jakarta)] text-xs font-extrabold text-[#ffddb3]">
                   {stage.stageNumber}
                 </span>
                 {idx < roadmap.stages.length - 1 ? (
                   <span
                     aria-hidden="true"
-                    className="hidden h-0.5 flex-1 rounded bg-gradient-to-r from-[#006067]/45 to-[#bdc9ca]/40 lg:block"
+                    className="hidden h-0.5 flex-1 rounded bg-gradient-to-r from-[#006067] via-[#0d9488] to-[#bdc9ca]/50 lg:block"
                   />
                 ) : null}
               </div>
-              <h6 className="mt-2 font-[family-name:var(--font-plus-jakarta)] text-xs font-extrabold text-[#181c1d]">
+              <h6 className="mt-2.5 font-[family-name:var(--font-plus-jakarta)] text-xs font-extrabold text-[#181c1d]">
                 {stage.title}
               </h6>
               <p className="mt-1 text-[11px] leading-snug text-[#3e494a]">

@@ -62,45 +62,79 @@ function RecommendationCard({
 }) {
   return (
     <article
-      className={`rounded-2xl border p-5 ${
+      className={`rounded-2xl border p-5 sm:p-6 ${
         highlighted
-          ? "border-[#006067] bg-white ring-1 ring-[#006067]/25"
-          : "border-[#bdc9ca]/55 bg-[#f7fafa]"
+          ? "border-[#5eead4]/45 bg-[#041b1e] text-white shadow-lg"
+          : "border-[#bdc9ca]/55 bg-[#f7fafa] text-[#181c1d]"
       }`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="inline-flex items-center rounded bg-[#ffddb3] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#291800]">
+          <span className="inline-flex items-center rounded-full bg-[#ffddb3] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#291800]">
             {item.kind === "product" ? "Cynbit SaaS Product" : "Cynbit Service"}{" "}
             • {item.tier}
           </span>
-          <h5 className="mt-2 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-[#181c1d]">
+          <h5
+            className={`mt-2.5 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold sm:text-xl ${
+              highlighted ? "text-white" : "text-[#181c1d]"
+            }`}
+          >
             {item.name}
           </h5>
-          <p className="text-xs font-semibold text-[#006067]">
+          <p
+            className={`text-xs font-semibold ${
+              highlighted ? "text-[#5eead4]" : "text-[#006067]"
+            }`}
+          >
             {item.categoryLabel}
           </p>
         </div>
 
-        <div className="rounded-xl bg-[#f1f4f4] px-3 py-1.5 text-right">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#3e494a]">
+        <div
+          className={`rounded-xl px-3.5 py-2 text-right ${
+            highlighted
+              ? "border border-[#5eead4]/35 bg-[#06282c]"
+              : "bg-[#f1f4f4]"
+          }`}
+        >
+          <span
+            className={`block text-[10px] font-bold uppercase tracking-wider ${
+              highlighted ? "text-[#cbe7e8]" : "text-[#3e494a]"
+            }`}
+          >
             Rule Relevance
           </span>
-          <span className="font-[family-name:var(--font-plus-jakarta)] text-sm font-extrabold text-[#181c1d]">
+          <span
+            className={`font-[family-name:var(--font-plus-jakarta)] text-base font-extrabold ${
+              highlighted ? "text-[#ffddb3]" : "text-[#181c1d]"
+            }`}
+          >
             {item.score}/100
           </span>
         </div>
       </div>
 
-      <p className="mt-3 text-sm leading-relaxed text-[#3e494a]">
+      <p
+        className={`mt-3 text-sm leading-relaxed ${
+          highlighted ? "text-[#cbe7e8]" : "text-[#3e494a]"
+        }`}
+      >
         {item.reasoning}
       </p>
 
-      <div className="mt-3">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#181c1d]">
+      <div className="mt-4">
+        <p
+          className={`text-xs font-bold uppercase tracking-wider ${
+            highlighted ? "text-[#ffddb3]" : "text-[#181c1d]"
+          }`}
+        >
           Matched factors
         </p>
-        <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed text-[#3e494a]">
+        <ul
+          className={`mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed ${
+            highlighted ? "text-[#cbe7e8]" : "text-[#3e494a]"
+          }`}
+        >
           {item.matchedFactors.map((factor) => (
             <li key={factor}>{factor}</li>
           ))}

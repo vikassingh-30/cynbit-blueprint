@@ -97,10 +97,10 @@ export function DiscoveryStep1({
             return (
               <label
                 key={option.id}
-                className={`group flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition duration-150 hover:-translate-y-0.5 active:scale-[0.99] has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 sm:p-4 ${
+                className={`group flex min-h-[44px] cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition duration-200 hover:-translate-y-0.5 active:scale-[0.99] has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 sm:p-4 ${
                   selected
-                    ? "border-[#006067] bg-[#006067]/[0.06] shadow-xs ring-1 ring-[#006067]"
-                    : "border-[#bdc9ca]/65 bg-[#f7fafa] hover:border-[#006067]/55 hover:bg-white"
+                    ? "border-[#006067] bg-gradient-to-br from-[#e6f2f3]/80 to-white shadow-sm ring-1 ring-[#006067]"
+                    : "border-[#bdc9ca]/65 bg-[#f7fafa] hover:border-[#006067]/60 hover:bg-white hover:shadow-xs"
                 }`}
               >
                 <input
@@ -111,10 +111,10 @@ export function DiscoveryStep1({
                 />
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-all duration-150 ${
+                  className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-all duration-200 ${
                     selected
-                      ? "scale-105 border-[#006067] bg-[#006067] text-white"
-                      : "border-[#bdc9ca]/70 bg-white text-[#006067] group-hover:border-[#006067]/50"
+                      ? "scale-105 border-[#006067] bg-[#006067] text-white shadow-[0_6px_16px_-6px_rgba(0,96,103,0.55)]"
+                      : "border-[#bdc9ca]/70 bg-white text-[#006067] group-hover:border-[#006067]"
                   }`}
                 >
                   {selected ? (
@@ -231,11 +231,19 @@ export function DiscoveryStep1({
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#bdc9ca]/35 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#bdc9ca]/35 pt-4">
+        <details className="text-xs text-[#3e494a]">
+          <summary className="cursor-pointer font-semibold text-[#006067] hover:underline">
+            How these plain-English choices map to architecture
+          </summary>
+          <p className="mt-1 max-w-md text-[11px] leading-relaxed">
+            Goals select matching Cynbit services and SaaS platforms, then filter Step 2 so only relevant scoping questions appear.
+          </p>
+        </details>
         <button
           type="button"
           onClick={onContinue}
-          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#006067] px-6 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#007b83]"
+          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#006067] px-6 py-2.5 text-sm font-bold text-white shadow-xs transition duration-150 hover:-translate-y-0.5 hover:bg-[#007b83] hover:shadow-md"
         >
           Continue to Adaptive Questions
         </button>

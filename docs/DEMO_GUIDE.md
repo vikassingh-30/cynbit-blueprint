@@ -15,9 +15,9 @@
 
 ## Structured 3–5 Minute Walkthrough (11 Beats)
 
-### Beat 1 — Original Website Problem (~0:00–0:25)
-- **What to show:** Briefly reference `cynbit.in`'s `/`, `/services`, `/products`, and `/contact` audit findings on `/evaluation` or via the Before/After cards, then focus on the prototype homepage hero (`Turn vague inquiries into structured solution blueprints.`).
-- **Key point:** On `cynbit.in/contact`, `"The Blueprint."` asks for 5 generic fields (`Full Name`, `Email`, optional `Company`, plain-text `Industry`, and `Your Message`). Prospective clients with operational pain—like PDF invoice entry or multi-branch reviews—must guess which of Cynbit's 12 services or 3 SaaS products fit. Meanwhile, clicking *Schedule Tour* on `TenantEase` or *Audit Reputation Architecture* on `Revio` (`cynbit.in/products`) scrolls to `#inquiry` where `Studio` remains selected by default, and `Speak to an architect` routes to plain `/contact` with zero context.
+### Beat 1 — Original Website Problem & 3D Architectural Hero (~0:00–0:30)
+- **What to show:** Load `/` at desktop (`1440×900`), move the pointer slowly across the hero to highlight WebGL camera parallax, animated particle conduits along the orbital rings, and switch the top-right preview tabs (`Document AI` → `Property Ops` → `Reputation AI`). Mention the `Motion: On / Off` accessibility toggle in the navbar, then briefly scroll into `#scroll-story` to show the GSAP vertical conduit spine drawing across the 4 transformation stages (*14% structured rubric coverage* on generic fields → structured architecture).
+- **Key point:** On `cynbit.in/contact`, `"The Blueprint."` asks for 5 generic fields without guidance across Cynbit's 12 services or 3 SaaS products, and clicking product CTAs on `cynbit.in/products` drops context back to `Studio`. Our hero visually introduces *From Business Ambition to Engineered Reality* immediately while keeping the primary **Start Building Blueprint** and **Explore a 90-second interactive demo** actions visible above the fold.
 
 ### Beat 2 — Context-Aware Service & Product Discovery (~0:25–0:55)
 - **What to show:** Scroll slightly to **Context-Aware Entry Simulation** (`#context-entry`) or click **TenantEase (`?product=tenantease`)** and **Revio (`?product=revio`)**, then click **Invalid URL Fallback (`?service=unknown-demo`)**.
@@ -36,9 +36,9 @@
 - **What to show:** Step 4 Primary Recommendation card (**LLM Automation**) and matched factors.
 - **Key point:** Emphasize that recommendations come from a **deterministic, rule-based TypeScript scoring engine** behind `POST /api/blueprint/recommend` (zero paid/external LLM API calls). Each rule-relevance score lists exact `Matched factors`, suggested scope, and open questions rather than black-box claims.
 
-### Beat 5 — Dynamic Conceptual Architecture Diagram (~2:00–2:20)
-- **What to show:** The responsive conceptual architecture flow (`Document Ingestion to Structured Business Workflow`).
-- **Key point:** Highlight that this diagram is **conditionally projected** from validated inputs—note the conditional **Human Review & Exception Queue** stage (`04 Governance`) included automatically because starting maturity is `manual-spreadsheets`. If inputs are too vague (`Not sure` across signals), the engine intentionally withholds a detailed diagram rather than inventing misleading architecture.
+### Beat 5 — Dynamic Dark Engineering Architecture Canvas (~2:00–2:20)
+- **What to show:** The dark obsidian engineering blueprint canvas (`Document Ingestion to Structured Business Workflow`) inside Step 4, testing **Zoom In (`110%`)**, **Reset (`100%`)**, and **Expand** fullscreen dialog (`Escape` to close).
+- **Key point:** Highlight that this diagram is **conditionally projected** from validated inputs—note the pulsing gold-highlighted **04 Escalation — Human Review & Exception Queue** stage included automatically because starting maturity is `manual-spreadsheets`. If inputs are sparse across signals, detailed diagrams stay cleanly withheld.
 
 ### Beat 6 — Interactive Node Inspector (~2:20–2:40)
 - **What to show:** Click **04 Governance — Human Review & Exception Queue** inside the architecture diagram.
@@ -68,8 +68,8 @@
 
 ## Recording Spoken Script (~3.5 Minutes)
 
-> **[0:00 — Opening & Problem]**
-> "Hi, I'm Vikas, and this is **Cynbit Blueprint** — an independent Full Stack Developer assessment prototype built to reimagine the *The Blueprint* contact experience on `cynbit.in`. During my read-only audit of Cynbit's website, I noticed two key friction points. First, the `/contact` form asks buyers for their name, email, optional company, plain-text industry, and a generic message—giving non-technical visitors no structured guidance across Cynbit's 12 services and 3 SaaS products (`Cynbit Studio`, `TenantEase`, and `Revio`). Second, clicking *Schedule Tour* on TenantEase or *Audit Reputation Architecture* on Revio drops the product selection back to `Studio` or plain `/contact`, forcing customers to re-explain what they already clicked."
+> **[0:00 — Opening, Problem & 3D Hero]**
+> "Hi, I'm Vikas, and this is **Cynbit Blueprint** (`v1.1.0`) — an independent Full Stack Developer assessment prototype built to transform *The Blueprint* contact experience on `cynbit.in`. Right as the page opens, our lazy-loaded Three.js WebGL hero shows business requirements flowing through orbital telemetry conduits into engineered architectures—while mobile screens get a lightweight animated SVG alternative and reviewers can toggle `Motion: On / Off` anytime. During my read-only audit of Cynbit's website, I noticed generic `/contact` forms capture only 14% of structured rubric dimensions (`1/7` optional industry) while product CTAs on `TenantEase` and `Revio` drop context back to `Studio`. As you scroll through the GSAP transformation timeline into the atelier builder, every gap connects smoothly."
 
 > **[0:40 — Context Entry & Adaptive Discovery]**
 > "Cynbit Blueprint solves both without slowing down decisive buyers. Notice right at the top we support URL context parameters like `?product=tenantease` or `?product=revio`, while handling unknown parameters safely. I can stay in **Guided Discovery** or switch into the familiar 5-field **Quick Inquiry** tab with my context carried over. Let's walk through Guided Discovery for an operations team drowning in manual PDFs. As I choose *Eliminate manual document & data entry work*, *Fintech*, and *Manual workflows & spreadsheets*, notice the **Live Blueprint Summary** on the right updates completeness transparently—separating answered items, explicitly unknown items, and unanswered fields. On Step 2, only relevant document and AI follow-ups appear; unrelated property or reputation fields stay hidden."
@@ -80,5 +80,5 @@
 > **[2:20 — Roadmap, INR Capacity Estimator & Printable Brief]**
 > "Next, the workspace tailors a **5-stage implementation roadmap** without fabricating delivery dates or commercial quotes. For automation scenarios, an optional **Impact Estimator**—defaulting cleanly to INR alongside USD unit selection without silent FX conversion—lets operators model hours recovered strictly from their own assumptions. Every result can be downloaded as PII-free Markdown or JSON, or printed directly to PDF using a dedicated `@media print` stylesheet. And if I go back and edit any earlier input, stale-result protection immediately locks exports until regenerated."
 
-> **[3:05 — Evaluation, Privacy & Closing]**
-> "Finally, on `/evaluation`, reviewers can inspect side-by-side Before/After comparisons and our **24-scenario deterministic benchmark**: `22/22` Top-1 and Top-3 agreement on ready synthetic cases, `24/24` status handling including insufficient-information guards, and full documentation of known rule-engine limitations—paired with Vitest, Playwright desktop/mobile E2E checks, axe accessibility, and clean Lighthouse lab scores. Every demo submission returns `transmittedToCynbit: false` and stores nothing on the server. Thank you!"
+> **[3:05 — Bento Capabilities, Evaluation, Privacy & Closing]**
+> "Below the workspace sits a dark 6-tile interactive capability matrix showing live packet context flows, replayable rule weights, and an interactive INR effort slider—plus `/evaluation`, where reviewers filter our **24-scenario benchmark**: `22/22` Top-1 and Top-3 agreement on ready synthetic cases, `24/24` status handling, `31` unit/API checks, `14` Playwright desktop/mobile E2E & axe checks, and `90 / 90 / 100` Lighthouse desktop and mobile performance (`CLS 0`). All API validation runs temporarily per request in memory, demo inquiries return `transmittedToCynbit: false` with zero database storage, and optional local drafts strictly exclude contacts and free-text notes. Thank you!"

@@ -83,16 +83,29 @@
 
 ---
 
-## Phase 3: Deployment & Technical Report
+## Phase 3: Deployment & Technical Report *(Completed — `v1.0.0`)*
 
 ### Deliverables
 1. **Repository Hygiene & GitHub Push**
-   - Clean commit history, accurate `README.md` with local setup, test commands, and live link.
+   - Clean commit history, accurate `README.md` with local setup, test commands, and live links.
 2. **Public Deployment (Vercel)**
-   - Deploy `main` to Vercel and verify `GET /api/health`, Guided Discovery, Quick Inquiry, and `.md`/`.json` downloads on the live URL.
-3. **Technical Report**
-   - Concise submission report covering website audit findings, problem statement, architecture and deterministic engine design, implementation highlights, test verification results, and prototype limitations.
+   - Deployed `v1.0.0` to `https://cynbit-blueprint-one.vercel.app` and verified `GET /api/health`, Guided Discovery, Quick Inquiry, and `.md`/`.json` downloads publicly without authentication.
+3. **Technical Report, Demo & Interview Guides**
+   - Comprehensive report (`docs/TECHNICAL_REPORT.md` & `docs/TECHNICAL_REPORT.pdf`), demo walkthrough (`docs/DEMO_GUIDE.md`), and technical defense Q&A (`docs/INTERVIEW_GUIDE.md`).
 
-### Acceptance Criteria
-- Public Vercel URL loads cleanly with zero console or server errors and demonstrates both Guided Discovery and Quick Inquiry safely.
-- Repository, live URL, and technical report are complete and verified ahead of the December 18, 2026 submission deadline.
+---
+
+## Phase 4 & Phase 4.2: Cinematic 3D Experience, Scroll Storytelling & Performance Polish *(Completed — `v1.1.0`)*
+
+### Deliverables
+1. **Full-Bleed Three.js 3D Hero & Telemetry HUD (`HeroCanvas3D.tsx`, `ArchitecturalHero.tsx`):**
+   - Atmospheric obsidian-teal 3D WebGL scene with rotating isometric nodes, orbital teal/gold halos, `CatmullRomCurve3` particle conduits, pointer camera parallax, domain track presets, offscreen `IntersectionObserver` suspension, WebGL disposal, and lightweight `< 640px` / reduced-motion orbital SVG fallback.
+2. **GSAP `ScrollTrigger` Storytelling (`StorytellingPipeline.tsx`, `Navbar.tsx`):**
+   - Sticky navbar scroll progress indicator (`scaleX`), vertical scrubbed SVG conduit spine draw, opposing horizontal stage entrances, parallax backdrop, and lazy viewport-gated desktop dynamic loading (`IntersectionObserver`) preserving contrast (`100` Accessibility).
+3. **Motion System & 6-Tile Interactive Capabilities Bento (`MotionProvider.tsx`, `MotionFeatureBoundary.tsx`, `InteractiveBentoShowcase.tsx`):**
+   - Global `Motion: On / Off` toggle alongside `prefers-reduced-motion`, isolated `LazyMotion` strict boundaries, animated context packet flow, replayable score factors, interactive INR estimator bar demo, and assembling brief previews.
+4. **Workspace Overhaul, Dark Blueprint Canvas & 90-Second Reviewer Tour (`BlueprintWorkspace.tsx`, `ArchitectureDiagram.tsx`, `ReviewerTour.tsx`, `EvaluationScenarioExplorer.tsx`):**
+   - Dark studio workspace bar, high-contrast obsidian recommendation match highlight, dark engineering architecture canvas (`#051f23`) with zoom (`85%`–`120%`), reset, fullscreen `Escape` modal, linked edge pulses, and an 8-beat interactive tour tied to real backend recommendations.
+5. **Final `v1.1.0` Optimization, Release Merge & Live Production Verification:**
+   - Slashed mobile TBT (`1,590 ms -> 400 ms`) and mobile JS (`1,368 KB -> 702 KB`) by excluding Three.js & GSAP below `640px` and removing compositor blur overhead, achieving `90 / 100 / 100 / 100` on `/` desktop and mobile and `100 / 100 / 100 / 100` on `/evaluation`.
+   - Verified `31` Vitest tests, `14` Playwright desktop/mobile + `@axe-core/playwright` journeys, updated docs + regenerated `docs/TECHNICAL_REPORT.pdf`, merged `enhancement/cinematic-experience` -> `main`, tagged **`v1.1.0`** (keeping `v1.0.0` preserved), and smoke-tested live production on Vercel (`https://cynbit-blueprint-one.vercel.app`).

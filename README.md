@@ -1,86 +1,82 @@
-# Cynbit Blueprint — Intelligent Project Discovery & Requirement Builder
+# Cynbit Blueprint — Intelligent Project Discovery & Requirement Builder (`v1.1.0`)
 
-> **Independent Assessment Prototype Notice:** This application is an independent Full Stack Developer Intern technical assessment prototype inspired by [cynbit.in](https://cynbit.in/). It is **not** an official Cynbit Technologies service, does not transmit inquiries or personal data to Cynbit, and does not persist user submissions.
+> **Independent Assessment Prototype Notice:** This application is an independent Full Stack Developer Intern technical assessment prototype inspired by [cynbit.in](https://cynbit.in/). It is **not** an official Cynbit Technologies service. API handlers perform **temporary, stateless request validation in memory** with **no server-side database**, simulated inquiries never transmit to Cynbit, and optional browser local drafts store **non-sensitive structured choices only**.
 
-Cynbit Blueprint upgrades the **"The Blueprint"** section on Cynbit Technologies' contact experience into an optional, adaptive 4-step project discovery wizard backed by a deterministic recommendation engine, dynamic conceptual solution architectures, customizable planning roadmaps, printable project briefs, and a preserved 5-field Quick Inquiry workflow.
-
-## Live Prototype & Project Links
-
-| Resource | Location | Status |
-| :--- | :--- | :--- |
-| **Live Deployed Prototype** | [`https://cynbit-blueprint-one.vercel.app`](https://cynbit-blueprint-one.vercel.app) | Publicly accessible (`HTTP 200`, smoke-tested on Vercel Hobby) |
-| **Live Evaluation Page** | [`https://cynbit-blueprint-one.vercel.app/evaluation`](https://cynbit-blueprint-one.vercel.app/evaluation) | Verified live 24-scenario benchmark & Before/After comparison |
-| **GitHub Repository** | [`https://github.com/vikassingh-30/cynbit-blueprint`](https://github.com/vikassingh-30/cynbit-blueprint) | Public repo (`main` + `phase2-baseline` + `v1.0.0`) |
-| **Technical Report (PDF)** | [`docs/TECHNICAL_REPORT.pdf`](./docs/TECHNICAL_REPORT.pdf) | Full 10-page engineering report (paired with [`docs/TECHNICAL_REPORT.md`](./docs/TECHNICAL_REPORT.md)) |
-| **3–5 Min Demo Guide** | [`docs/DEMO_GUIDE.md`](./docs/DEMO_GUIDE.md) | 11-beat walkthrough + spoken narration script |
-| **Interview & Architecture Guide** | [`docs/INTERVIEW_GUIDE.md`](./docs/INTERVIEW_GUIDE.md) | System walkthrough + 22 technical Q&As |
+**Cynbit Blueprint** reimagines the **"The Blueprint."** section of Cynbit Technologies' contact flow as an immersive, scroll-choreographed 4-step project discovery experience combining a **Three.js 3D architectural hero**, **GSAP `ScrollTrigger` storytelling**, an **explainable deterministic recommendation engine**, a **dynamic engineering architecture canvas**, **interactive capability demos**, and **PII-free project brief exports**, while preserving the 5-field **Quick Inquiry** path.
 
 ---
 
-## Visual Overview
+## Live Prototype & Assessment Deliverables
 
-### Landing Hero & Interactive Blueprint Workspace (`1440×900`)
-![Cynbit Blueprint Hero and Interactive Workspace](./docs/evidence/final/final-desktop-landing.png)
+| Resource | Link / Path | Status |
+| :--- | :--- | :--- |
+| **Live Deployed Prototype (v1.1.0)** | [`https://cynbit-blueprint-one.vercel.app`](https://cynbit-blueprint-one.vercel.app) | Public Vercel Hobby production URL (`HTTP 200`, zero auth) |
+| **Live Evaluation Dashboard** | [`https://cynbit-blueprint-one.vercel.app/evaluation`](https://cynbit-blueprint-one.vercel.app/evaluation) | Interactive Before/After + 24-scenario deterministic benchmark |
+| **Public GitHub Repository** | [`https://github.com/vikassingh-30/cynbit-blueprint`](https://github.com/vikassingh-30/cynbit-blueprint) | Public repo (`main`, `enhancement/cinematic-experience`, `v1.0.0`, `v1.1.0`) |
+| **Technical Report PDF (Preview)** | [`docs/TECHNICAL_REPORT.pdf`](./docs/TECHNICAL_REPORT.pdf) | Multi-page formatted engineering report with embedded screenshots |
+| **Technical Report PDF (Direct Download)** | [`TECHNICAL_REPORT.pdf (raw download)`](https://github.com/vikassingh-30/cynbit-blueprint/raw/main/docs/TECHNICAL_REPORT.pdf) | Direct PDF download from GitHub `main` |
+| **67.8s Browser Walkthrough Video** | [`docs/evidence/phase4-2/cynbit-blueprint-phase4-2-demo.webm`](./docs/evidence/phase4-2/cynbit-blueprint-phase4-2-demo.webm) · [`Direct video download`](https://github.com/vikassingh-30/cynbit-blueprint/raw/main/docs/evidence/phase4-2/cynbit-blueprint-phase4-2-demo.webm) | Full desktop + mobile walkthrough covering 3D hero, scroll story, wizard, canvas & Bento |
+| **3–5 Min Demonstration Script** | [`docs/DEMO_GUIDE.md`](./docs/DEMO_GUIDE.md) | Structured live walkthrough beats & spoken video narration script |
+| **Interview & Architecture Defense** | [`docs/INTERVIEW_GUIDE.md`](./docs/INTERVIEW_GUIDE.md) | Plain-language deep dive + 27 source-grounded engineering Q&As |
 
-### Adaptive Stepper & Live Blueprint Summary Panel (`1440×900`)
-![Guided Discovery Wizard with Live Blueprint Summary Panel](./docs/evidence/final/final-desktop-wizard-summary.png)
+---
 
-### Dynamic Conceptual Architecture & Node Inspector (`1440×900`)
-![Dynamic Conceptual Architecture Diagram and Node Inspector](./docs/evidence/final/final-desktop-architecture-roadmap.png)
+## Visual Overview (`v1.1.0`)
 
-### Automation Impact Estimator (Default INR Currency) & Roadmap (`1440×900`)
-![Automation Impact Estimator and Implementation Roadmap](./docs/evidence/final/final-desktop-estimator.png)
+### Interactive 3D WebGL Hero & Floating Topology HUD (`1440×900`)
+![Cynbit Blueprint 3D WebGL Hero and HUD](./docs/evidence/phase4-2/phase4-2-desktop-hero.png)
 
-### Before/After Evaluation & Mobile Experience (`375×812`)
-| Evaluation Dashboard (`/evaluation`) | Mobile Result View (`375×812`) |
+### Scroll-Driven Transformation Sequence & Atelier Discovery Workspace
+| Scroll Storytelling (`#scroll-story`) | Discovery Wizard & Live Summary (`#blueprint-builder`) |
 | :---: | :---: |
-| ![Evaluation Dashboard Screenshot](./docs/evidence/final/final-desktop-evaluation.png) | ![Mobile Step 4 Result Screenshot](./docs/evidence/final/final-mobile-step4.png) |
+| ![Scroll Storytelling Sequence](./docs/evidence/phase4-2/phase4-2-desktop-story.png) | ![Atelier Discovery Wizard and Live Summary](./docs/evidence/phase4-2/phase4-2-desktop-wizard.png) |
+
+### Dark Engineering Canvas, Interactive Bento Showcase & Responsive Mobile Experience
+| Dark Engineering Architecture Canvas | 6-Tile Interactive Capabilities Matrix (`#showcase`) |
+| :---: | :---: |
+| ![Dark Architecture Canvas and Inspector](./docs/evidence/phase4-2/phase4-2-desktop-architecture.png) | ![Interactive Bento Capabilities Showcase](./docs/evidence/phase4-2/phase4-2-desktop-bento.png) |
+
+| Automation Estimator (`INR` Default) & Roadmap | Mobile Hero (`375×812`) | Mobile Architecture (`375×812`) |
+| :---: | :---: | :---: |
+| ![Automation Impact Estimator](./docs/evidence/phase4-2/phase4-2-desktop-estimator.png) | ![Mobile 3D Alternative Hero](./docs/evidence/phase4-2/phase4-2-mobile-hero.png) | ![Mobile Architecture Flow](./docs/evidence/phase4-2/phase4-2-mobile-architecture.png) |
 
 ---
 
 ## Existing Website Problem & Context-Loss Findings
 
-Based on a strictly read-only DOM, CSS, navigation, and viewport audit of `https://cynbit.in/`, `/services`, `/products`, and `/contact` (documented in [`docs/WEBSITE_AUDIT.md`](./docs/WEBSITE_AUDIT.md)), two measurable discovery barriers were identified:
+A strictly read-only inspection of `https://cynbit.in/`, `/services`, `/products`, and `/contact` (detailed in [`docs/WEBSITE_AUDIT.md`](./docs/WEBSITE_AUDIT.md)) identified two concrete bottlenecks:
 
-1. **Unstructured `/contact` ("The Blueprint.") Form:**
-   Collects five fields — `fullName`, `email`, optional `company`, optional plain-text `industry`, and an open `message` textarea (`Send Inquiry`). Early-stage visitors who know their operational bottleneck (e.g., manual PDF data entry, fragmented multi-branch reviews, spreadsheet rent tracking) receive no structured guidance across Cynbit's 12 services or 3 proprietary SaaS platforms (`Cynbit Studio`, `TenantEase`, `Revio`).
-2. **Verified Service & Product Context Loss Across Entry Points:**
-   - **On `/products`:** Clicking *Schedule Tour* (`TenantEase`) or *Audit Reputation Architecture* (`Revio`) scrolls to `#inquiry`, where the 3-product selector remains defaulted to `Studio` (`Request Studio Demo`) rather than auto-selecting `TenantEase` or `Revio`.
-   - **Across `/`, `/products`, and `/contact`:** CTAs such as *Start discovery*, *Start discovery phase*, and *Speak to an architect* route to `/contact` with zero URL query parameters or carried service/product state.
-   - **On `/services`:** Track buttons open in-page slide-over drawers (`AI Suite Inquiry`, `IT Services Discovery`, `Growth Engineering`), while the 12 individual sub-service cards lack deep links or pre-selection into `/contact`.
+1. **Unstructured `/contact` ("The Blueprint.") Form:** Collects five generic inputs (`fullName`, `email`, optional `company`, optional plain-text `industry`, and an open `message` textarea) with zero structured guidance across Cynbit's **12 technical services** or **3 proprietary SaaS platforms** (`Cynbit Studio`, `TenantEase`, `Revio`).
+2. **Service & Product Context Loss Across Pages:**
+   - **On `/products`:** Clicking *Schedule Tour* (`TenantEase`) or *Audit Reputation Architecture* (`Revio`) scrolls to `#inquiry`, where the product selector remains defaulted to `Studio` rather than pre-selecting the clicked platform.
+   - **Across `/`, `/products`, and `/contact`:** CTAs such as *Start discovery*, *Start discovery phase*, and *Speak to an architect* link to plain `/contact` without query parameters or carried service/product intent.
+   - **On `/services`:** Track buttons open inline drawers rather than deep-linking sub-services into the discovery workflow.
 
 ---
 
-## Proposed Solution & Feature Overview
+## Key Capabilities & Interactive Architecture (`v1.1.0`)
 
-Cynbit Blueprint solves buyer uncertainty and context loss while preserving speed for decisive buyers:
-
-- **Context-Aware Entry Simulation (`?service=`, `?product=`, `?track=`, `?mode=`):** Validates canonical IDs server-side via Zod, carries context between Guided Discovery and Quick Inquiry, treats context as an advisory preference rather than forcing an unsuitable fit, and surfaces clear inline warnings when unknown parameters are provided.
-- **4-Step Adaptive Discovery Wizard:**
-  1. *Step 1 — Business Objectives:* Up to 4 plain-language goals plus *"Not sure yet"*, domain/industry, and current maturity.
-  2. *Step 2 — Adaptive Requirements:* Dynamically renders only applicable operational fieldsets (support/leads, documents/AI, software/cloud, property, reputation, career learning, growth, or exploratory pain fallback), includes explicit *"Not sure"* options, and automatically prunes incompatible Step 2 answers when Step 1 changes.
-  3. *Step 3 — Project Constraints:* Team scale, timeline preference, project priority, requirement clarity, optional current tech, optional budget note (no fabricated Cynbit pricing), and notes.
-  4. *Step 4 — Structured Blueprint:* Explains recommendations, projects dynamic conceptual architecture, customizes a 5-stage planning roadmap, exposes optional automation capacity estimation, and supports exports.
-- **Live Blueprint Summary Panel:** Tracks requirement completeness dynamically across answered, explicitly unknown, and unanswered items with one-click step jump editing.
-- **Dynamic Conceptual Architecture & Node Inspector:** Conditionally generates workflow nodes (e.g., adding `Human Review & Exception Queue` for manual/early workflows or withholding detailed architecture on `insufficient-information`) with clickable inspection of purpose, linked requirement, dependencies, and assumptions.
-- **Personalized 5-Stage Planning Roadmap:** Customizes stages across SaaS configuration, custom engineering, and legacy cutover without fabricating contractual deadlines.
-- **Conditional Automation Impact Estimator (`INR` / `USD`):** Optional calculator active only for automation-relevant blueprints. Defaults to **INR (`₹`)** for the local audience and allows switching unit labels to **USD (`$`)** without silent FX conversion or fabricated ROI claims.
-- **PII-Free Exports & Native Print/PDF Brief:** Generates `.md` (with Markdown syntax escaping), `.json`, clipboard copy, and `@media print` layouts excluding personal contact info and automatically locking whenever inputs make a result stale.
-- **Preserved Quick Inquiry Mode:** Keeps a fast 5-field inquiry alternative (`Full Name`, `Email`, optional `Company`, optional `Industry`, `Project Message`) that retains originating URL context and uses explicit non-transmission demo submission.
-- **Opt-In Non-Sensitive Local Draft Recovery:** Saves structured Step 1–3 choices in `localStorage` for 24 hours only when opted in, strictly excluding free-text notes (`projectNotes`, `currentTech`, `optionalBudgetNote`, `industryOther`) and contact details.
+- **3D WebGL Architectural Hero (`HeroCanvas3D.tsx` + `ArchitecturalHero.tsx`):** Full-bleed dark-teal (`#041b1e` → `#06282c`) Three.js WebGL scene rendering rotating isometric node hulls, orbital teal/gold halos, `CatmullRomCurve3` pipes with travelling luminous pulses, ambient particles (`THREE.Points`), pointer camera parallax, and domain track presets (`Document AI`, `Property Ops`, `Reputation AI`). Automatically suspends rendering offscreen via `IntersectionObserver` / `visibilitychange`, disposes all WebGL buffers/materials cleanly, falls back cleanly on unsupported WebGL devices, and swaps on viewports `< 640px` or `prefers-reduced-motion` to a lightweight animated SVG orbital backdrop.
+- **GSAP `ScrollTrigger` Storytelling (`StorytellingPipeline.tsx`):** Scrubbed vertical SVG spine drawing alongside opposing left/right directional stage reveals (*Unstructured Inquiry* → *Structured Discovery* → *Deterministic Engine* → *Conceptual Architecture*), maintaining readable opacity (`opacity: 1`) across scroll positions. Lazy-loaded dynamically via `IntersectionObserver` strictly on `>= 640px` viewports to protect mobile TBT.
+- **Motion System & In-App Toggle (`MotionProvider.tsx`, `MotionFeatureBoundary.tsx`, `Navbar.tsx`):** Combines `LazyMotion` (`domAnimation` strict islands on dynamically loaded workflow views) with system `prefers-reduced-motion` support and a sticky header **`Motion: On` / `Motion: Off`** toggle plus passive scroll progress bar.
+- **6-Tile Interactive Capabilities Matrix (`InteractiveBentoShowcase.tsx`):** Mini live experiences demonstrating `?product=` / `?service=` context packet flow, adaptive question pruning, replayable factor score bars, clickable dark architecture nodes, interactive `INR` capacity slider comparison (`30%`/`45%`/`60%`), and PII-free report assembly previews.
+- **Context-Aware 4-Step Wizard + Preserved Quick Inquiry (`BlueprintWorkspace.tsx`):**
+  - Validates `?service=`, `?product=`, `?track=`, and `?mode=quick` via Zod (`parseBlueprintSearchParams`), surfacing graceful inline notices on malformed query parameters.
+  - Supports **Guided Discovery** (12 plain-language objective cards, adaptive Step 2 pruning, constraints, and *Not sure yet* fallbacks), **3 one-click demo scenarios**, an **opt-in 8-beat 90-second Reviewer Tour** driving the real API, **Sticky Live Blueprint Summary Panel**, **Stale-Result Protection**, **Opt-In Non-Sensitive Draft Recovery** (`localStorage` 24h TTL excluding contact info & free-text notes), and the preserved **5-field Quick Inquiry** tab.
+- **Dark Engineering Architecture Canvas & Exports (`ArchitectureDiagram.tsx`, `RoadmapTimeline.tsx`, `ImpactEstimator.tsx`, `PrintableBlueprintReport.tsx`):** Interactive node highlighting (`Linked`), zoom (`85%`–`120%` + reset), `Escape`-closable fullscreen modal, custom 5-stage planning roadmap, optional non-FX `INR`/`USD` capacity calculator, Markdown-sanitized `.md`/`.json` downloads, and dedicated `@media print` A4 report layout.
 
 ---
 
 ## Before-and-After Comparison
 
-| Dimension | Existing `cynbit.in/contact` ("The Blueprint.") | Cynbit Blueprint Prototype |
+| Dimension | Existing `cynbit.in/contact` ("The Blueprint.") | Cynbit Blueprint (`v1.1.0`) |
 | :--- | :--- | :--- |
-| **Field Structure** | 5 generic fields (`fullName`, `email`, optional `company`, plain-text `industry`, free-text `message`) | Optional 4-step structured intake **plus** preserved 5-field Quick Inquiry tab |
-| **Buyer Language** | Relies on visitors already knowing Cynbit terms (`Autonomous Agents`, `Revio`, `TenantEase`) or writing thorough free-text prose | Translates plain operational goals (*"re-keying PDFs"*, *"multi-branch reviews"*) into catalog fits |
-| **Product/Service Context** | Lost when navigating from `/products` (`Studio` default on `#inquiry`, plain `/contact` links) | Validated `?service=`, `?product=`, `?track=`, `?mode=` carried across tabs & steps |
-| **Handling Uncertainty** | Unstructured textarea only | Explicit *"Not sure yet"* pathways + `insufficient-information` guard with clarifying questions |
-| **Pre-Call Deliverables** | None visible prior to sales follow-up | Conceptual architecture flow, 5-stage planning sequence, `.md`/`.json`/Print brief (no PII) |
-| **Structured Rubric Coverage** | `1/7` structured dimensions (`14%` — optional industry only; qualitative `message` remains unprompted) | `78%` average structured coverage across 24 synthetic scenarios (`100%` explanation factors) |
+| **Visual Hero & Journey** | Static hero copy + generic contact box | Full-bleed Three.js 3D architectural cosmos + GSAP scroll transformation sequence + 6 live interactive Bento demos |
+| **Field Structure** | 5 generic fields (`fullName`, `email`, `company`, plain-text `industry`, `message`) | Optional 4-step adaptive intake **plus** preserved 5-field Quick Inquiry tab |
+| **Product/Service Context** | Lost when routing from `/products` (`Studio` default) or `/services` | Validated `?service=`, `?product=`, `?track=`, `?mode=` carried across discovery steps & Quick Inquiry |
+| **Uncertainty Handling** | Unstructured textarea only | Explicit *"Not sure yet"* options + deterministic `insufficient-information` guard with clarifying prompts |
+| **Pre-Call Deliverables** | None visible before follow-up | Conceptual architecture canvas + node inspector, 5-stage planning sequence, INR estimator, PII-free `.md`/`.json`/PDF brief |
+| **Structured Rubric Coverage** | `1/7` structured dimensions (`14%` — optional industry only; prose in `message` can still capture nuance) | `78%` average structured coverage across 24 synthetic scenarios (`100%` matched-factor transparency) |
 
 ---
 
@@ -90,162 +86,99 @@ Cynbit Blueprint solves buyer uncertainty and context loss while preserving spee
 flowchart LR
     URL["URL Params (?service, ?product, ?track, ?mode)"] --> SSR["Next.js App Router SSR (src/app/page.tsx)"]
     SSR --> Parse["Zod URL Parser (parseBlueprintSearchParams)"]
-    Parse --> UI["BlueprintWorkspace (React Client Component)"]
-    UI -->|"Steps 1-3 Live State"| Comp["Completeness Summary & Adaptive Pruner"]
-    UI -->|"Opt-In Non-PII Draft"| LS["Browser localStorage (24h TTL, Zod-checked)"]
+    Hero3D["ArchitecturalHero + Lazy Three.js Canvas / Mobile SVG"] --> Story["StorytellingPipeline (Lazy Desktop GSAP ScrollTrigger)"]
+    Parse --> UI["BlueprintWorkspace (Atelier Steps 1-3 + Sticky Summary)"]
+    UI -->|"Steps 2-4 + Tour (ssr: false dynamic islands)"| Motion["MotionFeatureBoundary (LazyMotion + domAnimation)"]
+    UI -->|"Opt-In Non-PII Selections"| LS["Browser localStorage (24h TTL, Strict Whitelist)"]
     UI -->|"POST /api/blueprint/recommend"| RecAPI["Recommend Route Handler (<= 32 KB, Zod)"]
     RecAPI --> Engine["Deterministic Scoring Engine (engine.ts)"]
     Engine --> Catalog["Grounded Catalog: 12 Services + 3 SaaS Products"]
     Engine --> Arch["Architecture Projector + Roadmap Builder"]
-    Arch --> Step4["Step 4 Blueprint View, Node Inspector, Estimator & Print/Export"]
-    UI -->|"POST /api/blueprint/demo-inquiry"| DemoAPI["Simulated Inquiry Route (transmittedToCynbit: false)"]
+    Arch --> Step4["Step 4 Dark Blueprint Canvas, Node Inspector, Estimator & Print/Export"]
+    UI -->|"POST /api/blueprint/demo-inquiry"| DemoAPI["Stateless Demo Inquiry Route (transmittedToCynbit: false)"]
 ```
 
 ### Technology Stack & Rationale
 
-| Technology | Rationale |
-| :--- | :--- |
-| **Next.js (App Router)** | Enables server-side URL context validation (`searchParams`), cleanly organized API route handlers, static optimization for `/evaluation`, and zero-config Vercel deployment. |
-| **TypeScript (`strict: true`)** | Enforces exact alignment between the 12 service / 3 product IDs, adaptive Step 2 fields, engine scoring accumulators, and API response contracts. |
-| **Tailwind CSS v4** | Matches Cynbit's design tokens (`#006067` deep teal, `#f7fafa`/`#f1f4f4` off-white surfaces, `#ffddb3`/`#774e00` muted gold accents, `Plus Jakarta Sans` + `Manrope`) and native `@media print` utility overrides cleanly. |
-| **Zod** | Single source of truth for schema validation across URL search params, API request payloads, form field errors, and browser `localStorage` draft hydration. |
-| **Vitest + Playwright + `@axe-core/playwright`** | Fast deterministic unit/API verification paired with real headless browser end-to-end checks on desktop (`1280×720`) and mobile (`Pixel 7` / `320px–1440px`), `.md`/`.json` downloads, print media, and accessibility. |
-| **Zero Database / Zero Paid LLM APIs** | Eliminates latency, API quota failure modes, ungrounded claims, and persistent personal data liability in a public assessment prototype. |
+| Technology | Version / License | Rationale |
+| :--- | :--- | :--- |
+| **Next.js App Router & React** | `^16.5.2` / `^19.3.1` (`MIT`) | SSR URL validation, route handlers, automatic dynamic code-splitting (`23` JS chunks), and Vercel Hobby compatibility. |
+| **TypeScript (`strict`)** | `^5.9.3` (`Apache-2.0`) | Compile-time integrity across the 12 services, 3 products, adaptive field pruning, and API payloads. |
+| **Tailwind CSS v4** | `^4.3.5` (`MIT`) | Cynbit-inspired tokens (`#041b1e` obsidian-teal, `#006067` primary teal, `#f7fafa`/`#f1f4f4` off-white, `#ffddb3`/`#774e00` gold) + native `@media print`. |
+| **Three.js** | `^0.187.0` (`MIT`) | Native WebGL 3D hero scene without React 19 wrapper conflicts; lazy-loaded only on `>= 640px` idle mount with offscreen pause & disposal. |
+| **GSAP (`ScrollTrigger`)** | `^3.15.1` (Standard GreenSock) | Scrubbed SVG spine draw and parallax reveals lazy-loaded via `IntersectionObserver` on desktop only. |
+| **Motion for React** | `^15.0.3` (`MIT`) | `LazyMotion` strict islands (`domAnimation`) wrapping dynamically loaded Step 2, Result, Tour, and Evaluation views. |
+| **Zod + Vitest + Playwright + axe** | Verified `0` audit vulns | Unified runtime validation + `31` unit/API checks + `14` desktop/mobile E2E journeys + WCAG accessibility verification. |
 
 ---
 
-## Deterministic Recommendation Engine
+## Recommendation Engine & API Documentation
 
-The scoring pipeline in [`src/lib/recommendation/engine.ts`](./src/lib/recommendation/engine.ts) evaluates all 15 grounded offerings without probabilistic black boxes or free-text hallucination:
+Implemented in [`src/lib/recommendation/engine.ts`](./src/lib/recommendation/engine.ts) without paid external AI APIs:
+1. **Signal Sufficiency Gate:** If zero concrete objectives exist, `primaryPainArea` is empty or `"not-sure"`, and total meaningful signals `< 2`, returns `status: "insufficient-information"` and defers detailed architecture (`architecture.isReady = false`).
+2. **Additive Rules:** Scores Step 1 goals (`+46` to `+48`), exploratory pain (`+28` to `+34`), domain/maturity (`+10` to `+18`), adaptive Step 2 signals (`+8` to `+22`), scale/priority modifiers (`+6` to `+8`), and advisory entry context (`+10` service/product, `+6` track — tips ties without overriding conflicting goals).
+3. **Deterministic Ranking:** Sorts by `(1) rawScore -> (2) matchedFactors.length -> (3) matchesContext -> (4) catalogIndex`, normalizing display scores (`<= 100`) and admitting up to 3 complementary matches (`>= 24` and `>= floor(primary.score * 0.45)`).
 
-1. **Signal Sufficiency Guard:** `countMeaningfulSignals()` checks concrete objectives, non-`"not-sure"` industry/maturity, originating context, and Step 2 adaptive choices. When `concreteObjectives.length === 0`, exploratory `primaryPainArea` is empty or `"not-sure"`, and `< 2` meaningful signals exist, it short-circuits to `status: "insufficient-information"` with clarifying questions.
-2. **Weighted Signal Accumulation:** Points and explicit `matchedFactors` explanations accumulate across Step 1 goals (`+46` to `+48` primary alignment), Step 2 exploratory fallback (`+28` to `+34`), industry/maturity alignment (e.g., `real-estate-property` `+18` for TenantEase, `manual-spreadsheets` `+10` for LLM Automation), Step 2 operational signals (`+10` to `+22`), Step 3 scale/priority modifiers (`+6` to `+8`), and advisory entry context (`+10` for service/product, `+6` for track).
-3. **Deterministic Tie-Breaking:** Active candidates (`rawScore > 0`) sort by `(1) descending rawScore -> (2) matchedFactors.length -> (3) entryContext preference match -> (4) canonical catalogIndex`. Scores cap at `Math.min(100, rawScore)`. Up to 3 complementary items scoring `>= 24` or `>= floor(primary.score * 0.45)` are returned alongside the primary fit.
+### API Endpoints (`32,768` byte request cap in [`src/lib/validation/http.ts`](./src/lib/validation/http.ts))
 
----
-
-## API Documentation
-
-All `POST` endpoints enforce a strict **`32,768` byte (32 KB)** payload ceiling via `readBoundedJsonBody()` in [`src/lib/validation/http.ts`](./src/lib/validation/http.ts), return structured `{ error, fieldErrors, formErrors }` JSON on failure, and never expose stack traces.
-
-| Endpoint | Method | Purpose | Response Codes |
+| Endpoint | Method | Behavior | Status Codes |
 | :--- | :--- | :--- | :--- |
-| `/api/health` | `GET` | Prototype metadata and catalog count check (`prototype: true`, `officialService: false`, `12` services, `3` products) | `200` |
-| `/api/blueprint/recommend` | `POST` | Validates `DiscoveryInput` with `discoveryInputSchema` and returns `{ blueprint }` (recommendations, conceptual architecture, 5-stage roadmap, scope, open questions) | `200`, `400` (invalid schema / bad JSON), `413` (>32 KB), `500` |
-| `/api/blueprint/demo-inquiry` | `POST` | Validates Guided or Quick Inquiry payloads (`demoInquirySchema`) and returns simulated `{ receipt }` with **`transmittedToCynbit: false`** and **`storedInDatabase: false`** | `200`, `400`, `413` (>32 KB) |
+| `/api/health` | `GET` | Prototype metadata and grounded catalog counts (`12` services, `3` products) | `200` |
+| `/api/blueprint/recommend` | `POST` | Validates `DiscoveryInput` via `discoveryInputSchema` and returns structured blueprint, architecture, and roadmap | `200`, `400`, `413`, `500` |
+| `/api/blueprint/demo-inquiry` | `POST` | Validates Guided/Quick demo submissions statelessly (`transmittedToCynbit: false`, `storedInDatabase: false`) | `200`, `400`, `413` |
 
 ---
 
-## Project Directory Structure
-
-```text
-├── docs/
-│   ├── ARCHITECTURE.md               # Core system & schema design
-│   ├── DEMO_GUIDE.md                 # 3–5 min live demo beats & spoken script
-│   ├── IMPLEMENTATION_PLAN.md        # Phase 0–3 roadmap & exit criteria
-│   ├── INTERVIEW_GUIDE.md            # Technical architecture walkthrough & 22 Q&As
-│   ├── TECHNICAL_REPORT.md           # Full engineering & audit report (Markdown)
-│   ├── TECHNICAL_REPORT.pdf          # Formatted multi-page assessment report (PDF)
-│   ├── WEBSITE_AUDIT.md              # Read-only cynbit.in audit findings
-│   └── evidence/                     # Baseline, final screenshots, print PDF, Lighthouse JSON
-├── src/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── blueprint/
-│   │   │   │   ├── demo-inquiry/route.ts
-│   │   │   │   └── recommend/route.ts
-│   │   │   └── health/route.ts
-│   │   ├── evaluation/page.tsx       # Before/After & 24-scenario benchmark UI
-│   │   ├── globals.css               # Design tokens, subtle SVG/CSS motion, @media print
-│   │   ├── layout.tsx                # Root metadata, fonts, skip-link, prototype banner
-│   │   └── page.tsx                  # SSR URL param parser & Blueprint workspace
-│   ├── components/                   # Interactive wizard steps, summary, diagram, roadmap, estimator, print view
-│   ├── data/
-│   │   ├── catalog.ts                # Grounded 12 services, 3 products, 3 demo scenarios
-│   │   └── evaluation-scenarios.ts   # 24 pre-specified synthetic benchmark cases
-│   ├── lib/
-│   │   ├── blueprint/                # architecture.ts, completeness.ts, draftStorage.ts, estimator.ts, formatter.ts, roadmap.ts
-│   │   ├── evaluation/runner.ts      # Fixed-rubric scenario evaluator
-│   │   ├── recommendation/engine.ts  # Deterministic weighted scoring engine
-│   │   └── validation/               # blueprint.ts (Zod schemas) & http.ts (32 KB payload guard)
-│   └── types/blueprint.ts            # Shared strict domain interfaces
-└── tests/
-    ├── e2e/blueprint.spec.ts         # Playwright desktop & mobile + axe-core + reduced-motion suite
-    └── unit/                         # Vitest catalog, recommendation, formatter, validation & enhancement tests
-```
-
----
-
-## Local Installation & Testing
-
-### Prerequisites & Startup
+## Local Setup & Verification Suite
 
 ```bash
 npm install
 npm run build
-npm run start
+npm run start        # Serves production build at http://localhost:3000
 ```
 
-Open `http://localhost:3000` (or `npm run dev` for hot reload during development).
-
-### Verification Suite
-
 ```bash
-npm run lint        # ESLint checks
-npm run typecheck   # TypeScript strict validation (tsc --noEmit)
-npm run test        # Vitest unit & API handler suites
-npm run build       # Production Next.js build
-npm run test:e2e    # Playwright desktop + mobile Chromium E2E & axe checks
-```
-
-If Chromium is not yet installed locally for Playwright:
-
-```bash
-npx playwright install chromium
+npm run lint         # ESLint checks
+npm run typecheck    # Strict TypeScript (tsc --noEmit)
+npm run test         # Vitest: 5 files, 31 unit & API tests
+npm run test:e2e     # Playwright: 14 desktop + mobile Chromium + axe + WebGL tests
 ```
 
 ---
 
-## Evaluation & Benchmark Results
-
-All evaluation figures below were verified directly against `src/lib/evaluation/runner.ts` and local production builds (`npx next start -p 3000`). They reflect **controlled synthetic scenario testing and local lab audits**, not live production telemetry.
+## Evaluation, Lighthouse Benchmarks & Performance Trade-Offs
 
 ### 24-Scenario Deterministic Benchmark (`/evaluation`)
 
-| Metric | Verified Result | Interpretation & Caveat |
+| Metric | Verified Result | Notes |
 | :--- | :--- | :--- |
-| **Ready-Scenario Top-1 Match Rate** | **22 / 22 (100%)** *(Note: see `/evaluation` exact pass table below)* | Verified across locked expected acceptable IDs prior to run — checks rule alignment rather than real-world buyer accuracy |
-| **Ready-Scenario Top-3 Match Rate** | **22 / 22 (100%)** *(Includes Scenarios 9 & 14 top-3 matches)* | Confirms strong supporting service visibility even where broad objectives rank infrastructure higher |
-| **Status Classification (`ready` vs. `insufficient-information`)** | **24 / 24 (100%)** | Both ambiguous sparse scenarios trigger clarifying questions and defer conceptual architecture |
-| **Explanation Coverage** | **100%** | Every recommendation outputs `matchedFactors`; insufficient cases output >= 2 open questions |
-| **Structured Rubric Completeness (7 Dimensions)** | **78% avg vs. 14% (`/contact` structured fields)** | Measures structured schema capture (`1/7` optional industry on `/contact`). Does **not** credit `/contact`'s free-text `message`, which can capture detail if the visitor volunteers it |
+| **Ready-Scenario Top-1 / Top-3 Alignment** | **22 / 22 (100%)** | Locked expected IDs in `src/data/evaluation-scenarios.ts` prior to run (synthetic consistency check, not field lead accuracy) |
+| **Status Classification (`ready` vs `insufficient-information`)** | **24 / 24 (100%)** | Correctly triggers clarifying questions and suppresses architecture diagrams on sparse inputs |
+| **Explanation Coverage** | **100%** | Every match lists explicit weighted `matchedFactors` |
+| **Structured Rubric Coverage (7 Dimensions)** | **78% avg vs. 14% (`/contact`)** | Measures structured schema capture (`1/7` optional industry on `/contact`; free-text `message` can still carry user prose) |
 
-*Transparent Engine Limitation Note:* Under broad multi-service objectives (`scale-cloud`, `search-conversion`), Scenario 9 (`backend-systems`, ranked #2 behind `cloud-infrastructure`) and Scenario 14 (`performance-ads`, ranked #3 behind `crm-automation` and `technical-seo`) only move to Top-1 if matching originating context (`?service=`) is also provided. Free-text `projectNotes` are preserved verbatim in the brief rather than semantically parsed.
+### Lighthouse Lab Comparison (`v1.0.0` Static Baseline vs. `v1.1.0` Interactive 3D & Scroll Release)
 
-### Lighthouse & Accessibility Lab Benchmarks
+Measured against local `npx next start -p 3000` with **Lighthouse `13.8.0`** (simulated throttling):
 
-Measured against the local Next.js production server (`npx next start -p 3000`, Chromium, Lighthouse `13.8.0` simulated throttling) under Phase 2.5 baseline/release checks:
+| Release / Audited Target | Perf | A11y | BP | SEO | FCP / LCP / TBT / CLS | Initial JS Loaded (`Script` bytes) |
+| :--- | :---: | :---: | :---: | :---: | :--- | :--- |
+| **`v1.0.0` Baseline — `/` Desktop** (`BenchmarkIdx 2365`) | **100** | **100** | **100** | **100** | `0.3s` / `0.3s` / `0ms` / `0` | `723,154` (`296 KiB` total) |
+| **`v1.0.0` Baseline — `/` Mobile** (`BenchmarkIdx 2365`) | **97** | **100** | **100** | **100** | `0.9s` / `0.9s` / `200ms` / `0` | `723,154` (`296 KiB` total) |
+| **`v1.1.0` Final — `/` Desktop** (`BenchmarkIdx 506.5`) | **90** | **100** | **100** | **100** | `0.4s` / `0.4s` / `240ms` / `0` | `1,370,061` (`485 KiB` transfer w/ Three.js WebGL) |
+| **`v1.1.0` Final — `/` Mobile** (`BenchmarkIdx 471.5`) | **90** | **100** | **100** | **100** | `1.2s` / `1.2s` / `400ms` / `0` | `702,064` (`306 KiB` transfer; WebGL & GSAP skipped) |
+| **`v1.1.0` Final — `/evaluation` Desktop** (`BenchmarkIdx 406`) | **100** | **100** | **100** | **100** | `0.3s` / `0.3s` / `40ms` / `0` | `583,710` (`257 KiB` transfer) |
 
-| Audited Target | Performance | Accessibility | Best Practices | SEO | FCP / LCP / CLS |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| `/` (Desktop) | **100** | **100** | **100** | **100** | `0.3s` / `0.3s` / `CLS 0` |
-| `/` (Mobile) | **97** | **100** | **100** | **100** | `0.9s` / `0.9s` / `CLS 0` |
-| `/evaluation` (Desktop) | **100** | **100** | **100** | **100** | `0.3s` / `0.3s` / `CLS 0` |
-
-*Lab Caveat:* Lighthouse measures simulated lab conditions only (it does not directly measure real-user INP or production Core Web Vitals). Automated `@axe-core/playwright` checks reported zero critical or serious violations on `/` (Step 1 & Step 4) and `/evaluation`; full manual screen-reader (NVDA/VoiceOver) verification remains future work.
-
----
-
-## Privacy, Security & Known Limitations
-
-- **Zero Data Persistence or Transmission:** `POST /api/blueprint/demo-inquiry` returns `transmittedToCynbit: false` and `storedInDatabase: false`; nothing is emailed, written to disk, or logged to external telemetry.
-- **No Unverified Commercial Claims:** Catalog items and roadmap outputs never invent Cynbit pricing, SLAs, project durations, or contractual guarantees.
-- **Safe Bounded APIs & Escaped Exports:** Both JSON endpoints cap payloads at `32 KB` (`413`), validate strictly via Zod, strip stack traces, apply standard security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`), and escape Markdown control sequences inside downloaded `.md` briefs.
-- **Dependency Audit:** `npm audit` and `npm audit --omit=dev` verified **0 vulnerabilities**.
-- **Known Limitations:** Deterministic rules cannot parse arbitrary free-text nuances inside `projectNotes`; the Impact Estimator computes gross capacity hours strictly from user-entered assumptions (not cash savings or ROI); evaluation results reflect synthetic pre-specified cases rather than live conversion uplift.
+*Performance Trade-Off Analysis:* Introducing `three@0.187.0` and `gsap@3.15.1` on `/` originally lifted initial mobile TBT to `1,590 ms` (`Perf: 70`). Gating Three.js and GSAP `ScrollTrigger` exclusively to `>= 640px` desktop idle/intersection triggers (`HeroCanvas3D` SVG fallback on mobile), removing mobile `backdrop-filter` passes, and code-splitting below-the-fold sections cut mobile TBT by **75%** (`1,590 ms` → **`400 ms`**) and mobile JS transfer by **48.8%** (`1,368 KB` → **`702 KB`**, less initial JS than `v1.0.0`) while delivering **`90 / 100 / 100 / 100`** on both desktop and mobile even under lower laptop `BenchmarkIdx` (~`470–506`).
 
 ---
 
-## Prototype Disclaimer & Production Integration
+## Privacy, Security & Limitations
 
-**Cynbit Blueprint** is an independent technical assessment project built solely to demonstrate product and full-stack engineering capabilities for Cynbit Technologies. If adopted for [`cynbit.in`](https://cynbit.in/), the `/products` and `/services` CTAs can pass `?product=` and `?service=` query params into `/contact#blueprint`, and the demo route can be swapped for Cynbit's authenticated CRM intake handler with explicit user consent.
+- **Zero Server Persistence or Transmission:** Stateless API validation validates requests temporarily in memory only; `POST /api/blueprint/demo-inquiry` enforces `transmittedToCynbit: false` and `storedInDatabase: false`.
+- **Safe Bounded APIs & Escaped Exports:** Both `POST` endpoints reject `> 32 KB` payloads (`413`) and malformed JSON (`400`), apply HTTP security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`), sanitize Markdown syntax characters inside downloads, and enforce `Found 0 vulnerabilities` across `npm audit --omit=dev`.
+- **Known Limitations:** Free-text `projectNotes` do not weight deterministic scoring; broad goals (`scale-cloud`, `search-conversion`) favor infrastructure unless context or sub-options narrow them (Scenarios 9 & 14); Automation Impact Estimator outputs reflect gross user-assumed hours rather than realized savings or ROI; WebGL degrades cleanly to orbital SVG rings on headless/unsupported GPU devices; automated `axe` checks are complemented by keyboard testing, while full screen-reader (NVDA/VoiceOver) audits remain future pre-production QA.
+
+---
+
+**Independent Assessment Prototype Disclaimer:** Built solely for Cynbit Technologies' technical assessment. Source and live demo URLs carry no implied partnership, official SLA, or pricing endorsement.

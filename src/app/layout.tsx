@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
+import { MotionProvider } from "@/components/MotionProvider";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -42,11 +43,13 @@ export default function RootLayout({
           <span className="font-bold uppercase tracking-wider">
             Assessment Prototype
           </span>{" "}
-          — Independent project inspired by{" "}
-          <span className="font-semibold">cynbit.in</span>. Not an official
-          Cynbit Technologies service; no personal data is transmitted or stored.
+          — Inspired by{" "}
+          <span className="font-semibold">cynbit.in</span>. Temporary
+          stateless API processing only; simulated inquiries never transmit to
+          Cynbit or save on servers; optional local drafts store non-sensitive
+          selections only.
         </div>
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

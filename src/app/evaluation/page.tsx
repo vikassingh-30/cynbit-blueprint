@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Info, XCircle } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 import { BeforeAfterComparison } from "@/components/BeforeAfterComparison";
+import { EvaluationScenarioExplorer } from "@/components/EvaluationScenarioExplorer";
 import { Navbar } from "@/components/Navbar";
 import { runScenarioEvaluation } from "@/lib/evaluation/runner";
 
@@ -194,78 +195,15 @@ export default function EvaluationPage() {
             </div>
           </div>
 
-          {/* Transparent Scenario Table */}
-          <div
-            tabIndex={0}
-            role="region"
-            aria-label="24-scenario recommendation evaluation table"
-            className="mt-6 overflow-x-auto rounded-lg"
-          >
-            <table className="w-full border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#bdc9ca] text-[#181c1d]">
-                  <th className="py-2.5 pr-3 font-bold">Scenario</th>
-                  <th className="py-2.5 pr-3 font-bold">Expected Top-1</th>
-                  <th className="py-2.5 pr-3 font-bold">Actual Top-1</th>
-                  <th className="py-2.5 pr-3 font-bold">Actual Top-3</th>
-                  <th className="py-2.5 pr-3 font-bold">Top-1</th>
-                  <th className="py-2.5 font-bold">Top-3</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#bdc9ca]/35">
-                {report.rows.map((row) => (
-                  <tr key={row.id}>
-                    <td className="py-2.5 pr-3 font-semibold text-[#181c1d]">
-                      {row.title}
-                      <span className="ml-1.5 rounded bg-[#f1f4f4] px-1.5 py-0.5 text-[10px] font-medium text-[#3e494a]">
-                        {row.category}
-                      </span>
-                    </td>
-                    <td className="py-2.5 pr-3 text-[#3e494a]">
-                      {row.expectedStatus === "insufficient-information"
-                        ? "insufficient-info"
-                        : row.expectedTop1Ids.join(" | ")}
-                    </td>
-                    <td className="py-2.5 pr-3 font-semibold text-[#006067]">
-                      {row.actualStatus === "insufficient-information"
-                        ? "insufficient-info"
-                        : (row.actualTop1Id ?? "none")}
-                    </td>
-                    <td className="py-2.5 pr-3 text-[#3e494a]">
-                      {row.actualTop3Ids.length > 0
-                        ? row.actualTop3Ids.join(", ")
-                        : "n/a"}
-                    </td>
-                    <td className="py-2.5 pr-3">
-                      {row.top1Matched ? (
-                        <span className="inline-flex items-center gap-1 font-bold text-[#006067]">
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Pass
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 font-bold text-[#774e00]">
-                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                          Miss
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-2.5">
-                      {row.top3Matched ? (
-                        <span className="inline-flex items-center gap-1 font-bold text-[#006067]">
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Pass
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 font-bold text-[#774e00]">
-                          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                          Miss
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          {/* Interactive Completeness Comparison, Category Filters & Scenario Table */}
+          <div className="mt-6">
+            <EvaluationScenarioExplorer
+              rows={report.rows}
+              averageCompletenessPercent={report.averageCompletenessPercent}
+              baselineFormCompletenessPercent={
+                report.baselineFormCompletenessPercent
+              }
+            />
           </div>
 
           <div className="mt-6 rounded-2xl bg-[#f1f4f4] p-5 text-xs text-[#3e494a]">

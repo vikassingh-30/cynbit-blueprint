@@ -11,6 +11,9 @@
   --color-ink-muted: #3e494a;
   --color-teal: #006067;
   --color-teal-hover: #007b83;
+  --color-teal-deep: #00454a;
+  --color-teal-dark: #06282c;
+  --color-teal-obsidian: #041b1e;
   --color-gold: #774e00;
   --color-gold-pill: #ffddb3;
   --color-gold-ink: #291800;
@@ -25,6 +28,9 @@
   --cb-ink-muted: #3e494a;
   --cb-teal: #006067;
   --cb-teal-hover: #007b83;
+  --cb-teal-deep: #00454a;
+  --cb-teal-dark: #06282c;
+  --cb-teal-obsidian: #041b1e;
   --cb-teal-soft: #e6f2f3;
   --cb-gold: #774e00;
   --cb-gold-soft: #ffddb3;
@@ -33,7 +39,8 @@
   --cb-radius-card: 1.5rem;
   --cb-radius-control: 0.75rem;
   --cb-shadow-sm: 0 1px 2px rgba(24, 28, 29, 0.04);
-  --cb-shadow-md: 0 8px 24px -12px rgba(0, 96, 103, 0.14);
+  --cb-shadow-md: 0 16px 36px -18px rgba(0, 96, 103, 0.24);
+  --cb-shadow-hero: 0 32px 72px -28px rgba(4, 27, 30, 0.72);
 }
 
 html {
@@ -54,19 +61,71 @@ body {
   outline-offset: 2px;
 }
 
-/* Subtle engineering blueprint background grid */
+/* Light editorial drafting grid */
 .cb-blueprint-grid {
   background-image:
     linear-gradient(to right, rgba(0, 96, 103, 0.06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 96, 103, 0.06) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-size: 28px 28px;
 }
 
-/* Direction-aware step transitions (composited transform & opacity only) */
+/* Atmospheric full-bleed dark-teal architectural backdrop */
+.cb-hero-cosmos {
+  background-color: #041b1e;
+  background-image:
+    radial-gradient(
+      620px circle at var(--mx, 68%) var(--my, 38%),
+      rgba(20, 184, 166, 0.16),
+      transparent 70%
+    ),
+    radial-gradient(
+      420px circle at 18% 82%,
+      rgba(255, 221, 179, 0.09),
+      transparent 72%
+    ),
+    linear-gradient(155deg, #041b1e 0%, #06282c 52%, #093a40 100%);
+}
+
+/* Fine schematic overlay on dark stages */
+.cb-dark-grid {
+  background-image:
+    linear-gradient(to right, rgba(94, 234, 212, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(94, 234, 212, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Dark engineering canvas surface inside Step 4 */
+.cb-arch-chamber {
+  background-color: #051f23;
+  background-image:
+    radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 38%),
+      rgba(13, 148, 136, 0.18),
+      transparent 70%
+    ),
+    linear-gradient(to right, rgba(94, 234, 212, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(94, 234, 212, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 26px 26px, 26px 26px;
+}
+
+/* Interactive cursor illumination across Bento and Context tiles */
+.cb-spotlight-card {
+  position: relative;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+
+.cb-spotlight-card:hover {
+  box-shadow: 0 18px 34px -20px rgba(6, 40, 44, 0.28);
+}
+
+/* Keyframes */
 @keyframes cbStepForward {
   from {
     opacity: 0;
-    transform: translateX(10px);
+    transform: translateX(14px);
   }
   to {
     opacity: 1;
@@ -77,7 +136,7 @@ body {
 @keyframes cbStepBackward {
   from {
     opacity: 0;
-    transform: translateX(-10px);
+    transform: translateX(-14px);
   }
   to {
     opacity: 1;
@@ -85,43 +144,95 @@ body {
   }
 }
 
-@keyframes cbFadeEnter {
+@keyframes cbHeroLift {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
 @keyframes cbFlowDash {
   from {
-    stroke-dashoffset: 32;
+    stroke-dashoffset: 36;
   }
   to {
     stroke-dashoffset: 0;
   }
 }
 
+@keyframes cbPulseBeacon {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 221, 179, 0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+    box-shadow: 0 0 0 6px rgba(255, 221, 179, 0);
+  }
+}
+
+@keyframes cbPacketTravel {
+  0% {
+    transform: translateX(0%);
+    opacity: 0.15;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0.15;
+  }
+}
+
+@keyframes cbFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
 .cb-step-forward {
-  animation: cbStepForward 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cbStepForward 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .cb-step-backward {
-  animation: cbStepBackward 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cbStepBackward 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .cb-hero-enter {
-  animation: cbFadeEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cbHeroLift 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .cb-flow-path {
-  stroke-dasharray: 5 5;
-  animation: cbFlowDash 1.8s linear infinite;
+  stroke-dasharray: 6 6;
+  animation: cbFlowDash 1.5s linear infinite;
 }
 
+.cb-pulse-beacon {
+  animation: cbPulseBeacon 2.2s ease-in-out infinite;
+}
+
+.cb-packet-dot {
+  animation: cbPacketTravel 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.cb-float-slow {
+  animation: cbFloatSlow 5s ease-in-out infinite;
+}
+
+/* Accessibility: honor system & explicit in-app motion toggle */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -129,12 +240,15 @@ body {
 
   .cb-step-forward,
   .cb-step-backward,
-  .cb-hero-enter {
-    animation: none;
+  .cb-hero-enter,
+  .cb-pulse-beacon,
+  .cb-packet-dot,
+  .cb-float-slow {
+    animation: none !important;
   }
 
   .cb-flow-path {
-    animation: none;
+    animation: none !important;
     stroke-dasharray: none;
   }
 
@@ -145,6 +259,32 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+html[data-motion="reduced"] {
+  scroll-behavior: auto;
+}
+
+html[data-motion="reduced"] .cb-step-forward,
+html[data-motion="reduced"] .cb-step-backward,
+html[data-motion="reduced"] .cb-hero-enter,
+html[data-motion="reduced"] .cb-pulse-beacon,
+html[data-motion="reduced"] .cb-packet-dot,
+html[data-motion="reduced"] .cb-float-slow {
+  animation: none !important;
+}
+
+html[data-motion="reduced"] .cb-flow-path {
+  animation: none !important;
+  stroke-dasharray: none;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* Native printable executive report layout */

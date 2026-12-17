@@ -1,11 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import * as m from "motion/react-m";
 import {
   AlertTriangle,
   CheckCircle2,
   Copy,
+  Cpu,
   Download,
+  GitBranch,
+  Layers,
   Printer,
   RefreshCw,
   Send,
@@ -19,6 +23,11 @@ import {
   formatBlueprintJson,
   formatBlueprintMarkdown,
 } from "@/lib/blueprint/formatter";
+import {
+  FADE_UP_ITEM,
+  SCALE_REVEAL_ITEM,
+  STAGGER_CONTAINER,
+} from "@/lib/motion/presets";
 import type {
   DemoInquiryReceipt,
   EntryContext,
@@ -28,6 +37,8 @@ import type {
 } from "@/types/blueprint";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { ImpactEstimator } from "./ImpactEstimator";
+import { MotionFeatureBoundary } from "./MotionFeatureBoundary";
+import { useMotionPreference } from "./MotionProvider";
 import { PrintableBlueprintReport } from "./PrintableBlueprintReport";
 import { RoadmapTimeline } from "./RoadmapTimeline";
 
@@ -51,45 +62,79 @@ function RecommendationCard({
 }) {
   return (
     <article
-      className={`rounded-2xl border p-5 ${
+      className={`rounded-2xl border p-5 sm:p-6 ${
         highlighted
-          ? "border-[#006067] bg-white ring-1 ring-[#006067]/25"
-          : "border-[#bdc9ca]/55 bg-[#f7fafa]"
+          ? "border-[#5eead4]/45 bg-[#041b1e] text-white shadow-lg"
+          : "border-[#bdc9ca]/55 bg-[#f7fafa] text-[#181c1d]"
       }`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="inline-flex items-center rounded bg-[#ffddb3] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#291800]">
+          <span className="inline-flex items-center rounded-full bg-[#ffddb3] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#291800]">
             {item.kind === "product" ? "Cynbit SaaS Product" : "Cynbit Service"}{" "}
             • {item.tier}
           </span>
-          <h5 className="mt-2 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-[#181c1d]">
+          <h5
+            className={`mt-2.5 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold sm:text-xl ${
+              highlighted ? "text-white" : "text-[#181c1d]"
+            }`}
+          >
             {item.name}
           </h5>
-          <p className="text-xs font-semibold text-[#006067]">
+          <p
+            className={`text-xs font-semibold ${
+              highlighted ? "text-[#5eead4]" : "text-[#006067]"
+            }`}
+          >
             {item.categoryLabel}
           </p>
         </div>
 
-        <div className="rounded-xl bg-[#f1f4f4] px-3 py-1.5 text-right">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#3e494a]">
+        <div
+          className={`rounded-xl px-3.5 py-2 text-right ${
+            highlighted
+              ? "border border-[#5eead4]/35 bg-[#06282c]"
+              : "bg-[#f1f4f4]"
+          }`}
+        >
+          <span
+            className={`block text-[10px] font-bold uppercase tracking-wider ${
+              highlighted ? "text-[#cbe7e8]" : "text-[#3e494a]"
+            }`}
+          >
             Rule Relevance
           </span>
-          <span className="font-[family-name:var(--font-plus-jakarta)] text-sm font-extrabold text-[#181c1d]">
+          <span
+            className={`font-[family-name:var(--font-plus-jakarta)] text-base font-extrabold ${
+              highlighted ? "text-[#ffddb3]" : "text-[#181c1d]"
+            }`}
+          >
             {item.score}/100
           </span>
         </div>
       </div>
 
-      <p className="mt-3 text-sm leading-relaxed text-[#3e494a]">
+      <p
+        className={`mt-3 text-sm leading-relaxed ${
+          highlighted ? "text-[#cbe7e8]" : "text-[#3e494a]"
+        }`}
+      >
         {item.reasoning}
       </p>
 
-      <div className="mt-3">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#181c1d]">
+      <div className="mt-4">
+        <p
+          className={`text-xs font-bold uppercase tracking-wider ${
+            highlighted ? "text-[#ffddb3]" : "text-[#181c1d]"
+          }`}
+        >
           Matched factors
         </p>
-        <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed text-[#3e494a]">
+        <ul
+          className={`mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed ${
+            highlighted ? "text-[#cbe7e8]" : "text-[#3e494a]"
+          }`}
+        >
           {item.matchedFactors.map((factor) => (
             <li key={factor}>{factor}</li>
           ))}
@@ -109,6 +154,7 @@ export function BlueprintResultView({
   onEditStep,
   headingRef,
 }: BlueprintResultViewProps) {
+  const { prefersReducedMotion } = useMotionPreference();
   const [copied, setCopied] = useState(false);
   const [estimatorInputs, setEstimatorInputs] = useState<ImpactEstimatorInputs>(
     DEFAULT_IMPACT_ESTIMATOR_INPUTS
@@ -245,7 +291,7 @@ export function BlueprintResultView({
   }
 
   return (
-    <>
+    <MotionFeatureBoundary>
       <div className="no-print space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -290,16 +336,52 @@ export function BlueprintResultView({
           <div
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-[#bdc9ca]/50 bg-[#f7fafa] p-8 text-center"
+            className="cb-arch-chamber rounded-2xl border border-[#006067]/35 p-6 text-white sm:p-8"
           >
-            <RefreshCw className="mx-auto h-6 w-6 animate-spin text-[#006067]" />
-            <p className="mt-3 font-[family-name:var(--font-plus-jakarta)] text-base font-bold text-[#181c1d]">
-              Evaluating structured requirements...
-            </p>
-            <p className="mt-1 text-xs text-[#3e494a]">
-              Running deterministic Cynbit catalog rules, architecture projection,
-              and roadmap builder on the server.
-            </p>
+            <div className="flex flex-col items-center text-center">
+              <RefreshCw
+                className="h-7 w-7 animate-spin text-[#ffddb3]"
+                aria-hidden="true"
+              />
+              <p className="mt-3 font-[family-name:var(--font-plus-jakarta)] text-lg font-extrabold text-white">
+                Evaluating structured requirements...
+              </p>
+              <p className="mt-1 max-w-lg text-xs text-teal-100">
+                Running deterministic Cynbit catalog rules, architecture
+                projection, and roadmap builder on the server.
+              </p>
+            </div>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              {[
+                {
+                  Icon: Cpu,
+                  title: "Scoring Catalog Fits",
+                  detail: "12 Cynbit services & 3 SaaS offerings",
+                },
+                {
+                  Icon: GitBranch,
+                  title: "Projecting Architecture",
+                  detail: "Conditional workflow & escalation nodes",
+                },
+                {
+                  Icon: Layers,
+                  title: "Assembling Brief",
+                  detail: "Planning roadmap, open questions & exports",
+                },
+              ].map(({ Icon, title, detail }) => (
+                <div
+                  key={title}
+                  className="rounded-xl border border-white/15 bg-[#0b393e]/95 p-3.5 text-left"
+                >
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#ffddb3]">
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{title}</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-teal-100">{detail}</p>
+                </div>
+              ))}
+            </div>
           </div>
         ) : null}
 
@@ -356,9 +438,18 @@ export function BlueprintResultView({
         ) : null}
 
         {!isLoading && !isStale && blueprint ? (
-          <div className="space-y-6">
+          <m.div
+            key={blueprint.generatedAtIso}
+            variants={STAGGER_CONTAINER}
+            initial={prefersReducedMotion ? false : "hidden"}
+            animate="visible"
+            className="space-y-6"
+          >
             {/* Export & Print Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#bdc9ca]/55 bg-[#f1f4f4] p-4">
+            <m.div
+              variants={FADE_UP_ITEM}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#bdc9ca]/55 bg-[#f1f4f4] p-4"
+            >
               <div className="space-y-0.5">
                 <span className="inline-flex items-center rounded bg-[#006067] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                   {blueprint.status === "insufficient-information"
@@ -409,17 +500,45 @@ export function BlueprintResultView({
                   {copied ? "Copied Brief!" : "Copy Brief"}
                 </button>
               </div>
-            </div>
+            </m.div>
+
+            {/* Quick Section Navigation Strip */}
+            <nav
+              aria-label="Blueprint result sections"
+              className="flex flex-wrap gap-1.5 text-[11px] font-bold"
+            >
+              {[
+                { href: "#result-recommendations", label: "Solution Match" },
+                { href: "#result-architecture", label: "Architecture Canvas" },
+                { href: "#result-roadmap", label: "Roadmap" },
+                ...(blueprint.impactEstimatorRelevant
+                  ? [{ href: "#result-estimator", label: "Impact Estimator" }]
+                  : []),
+                { href: "#result-scope", label: "Scope & Next Steps" },
+              ].map((anchor) => (
+                <a
+                  key={anchor.href}
+                  href={anchor.href}
+                  className="rounded-lg border border-[#bdc9ca]/60 bg-white px-3 py-1.5 text-[#3e494a] transition hover:border-[#006067] hover:text-[#006067]"
+                >
+                  {anchor.label}
+                </a>
+              ))}
+            </nav>
 
             {/* Objective Summary */}
-            <div className="rounded-2xl border border-[#bdc9ca]/50 bg-[#f7fafa] p-5">
+            <m.div
+              id="result-recommendations"
+              variants={SCALE_REVEAL_ITEM}
+              className="scroll-mt-24 rounded-2xl border border-[#bdc9ca]/50 bg-[#f7fafa] p-5"
+            >
               <h4 className="text-xs font-bold uppercase tracking-wider text-[#774e00]">
                 Captured Business Objective
               </h4>
               <p className="mt-1.5 text-sm leading-relaxed font-medium text-[#181c1d]">
                 {blueprint.businessObjectiveSummary}
               </p>
-            </div>
+            </m.div>
 
             {/* Recommendations */}
             {blueprint.status === "insufficient-information" ? (
@@ -490,7 +609,10 @@ export function BlueprintResultView({
             ) : null}
 
             {/* Suggested Scope & Captured Inputs */}
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div
+              id="result-scope"
+              className="scroll-mt-24 grid gap-5 lg:grid-cols-2"
+            >
               <div className="rounded-2xl border border-[#bdc9ca]/50 bg-white p-5">
                 <h4 className="font-[family-name:var(--font-plus-jakarta)] text-base font-extrabold text-[#181c1d]">
                   Suggested Project Scope
@@ -571,8 +693,9 @@ export function BlueprintResultView({
                   Optional: Preview Guided Inquiry Submission
                 </h4>
                 <p className="mt-0.5 text-xs text-[#3e494a]">
-                  Use fictional contact details to test server-side Zod
-                  validation. Nothing is saved or transmitted.
+                  Use fictional contact details to test stateless server-side
+                  Zod validation. Requests process temporarily in memory without
+                  database storage or transmission to Cynbit.
                 </p>
               </div>
 
@@ -734,7 +857,7 @@ export function BlueprintResultView({
                 </div>
               ) : null}
             </div>
-          </div>
+          </m.div>
         ) : null}
       </div>
 
@@ -746,6 +869,6 @@ export function BlueprintResultView({
           blueprint?.impactEstimatorRelevant ? impactResult : null
         }
       />
-    </>
+    </MotionFeatureBoundary>
   );
 }

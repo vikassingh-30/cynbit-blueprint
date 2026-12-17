@@ -80,7 +80,8 @@ export function QuickInquiryForm({
           <p className="mt-1 text-sm text-[#3e494a]">
             Preserves Cynbit&apos;s streamlined inquiry structure while keeping
             originating service/product context intact. Use fictional test
-            details — submissions are simulated only.
+            details — requests validate statelessly per request without server
+            storage or transmission to Cynbit.
           </p>
         </div>
 

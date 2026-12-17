@@ -105,7 +105,14 @@ The app is completely stateless (zero DB connections, zero runtime secrets, zero
 
 ---
 
-## Part 2 — 22 Technical Interview Questions & Grounded Answers
+### 13. Phase 4.2 Interactive 3D Hero, Scroll Storytelling & Mobile Performance (`v1.1.0`)
+- **Progressive WebGL Hero (`HeroCanvas3D.tsx` & `ArchitecturalHero.tsx`):** Desktop viewports (`window.innerWidth >= 640`) schedule Three.js (`three`) initialization via `requestIdleCallback` (with `650ms` timeout / `300ms` fallback) over an always-rendered SVG orbital topology (`#041b1e` cosmos surface). `HeroCanvas3D.tsx` renders 3 geometric solution nodes connected by 32-segment `CatmullRomCurve3` pipes, dual orbiting `TorusGeometry` rings, and 96 ambient points, pausing its `requestAnimationFrame` loop via `IntersectionObserver` (`threshold: 0.05`) and `visibilitychange`, handling `webglcontextlost`, and disposing every geometry/material/renderer on unmount.
+- **Lazy-Loaded GSAP Scroll Storytelling (`StorytellingPipeline.tsx`, `InteractiveBentoShowcase.tsx`, `gsapConfig.ts`):** GSAP `ScrollTrigger` is dynamically imported via `await import("@/lib/motion/gsapConfig")` only when desktop sections (`>= 640px`) enter within `rootMargin: "260px"`, animating container slides and SVG conduit spine drawing (`strokeDashoffset`) while preserving `opacity: 1` so text never drops below contrast thresholds.
+- **Strict Motion Boundaries & Toggle (`MotionProvider.tsx`, `MotionFeatureBoundary.tsx`):** Uses `useSyncExternalStore` to synchronize OS `(prefers-reduced-motion: reduce)` and the navbar **Motion: On / Off** toggle (`data-motion="reduced"`), wrapping interactive surfaces in `<MotionConfig reducedMotion={prefersReducedMotion ? "always" : "user"}>` and `<LazyMotion features={domAnimation} strict>`.
+
+---
+
+## Part 2 — 27 Technical Interview Questions & Grounded Answers
 
 ### 1. Why did you choose a Next.js App Router prototype instead of modifying or cloning the entire `cynbit.in` site?
 Because the challenge is to identify and prototype one high-leverage product improvement responsibly. Replicating every marketing page or scraping/copying proprietary site code adds maintenance noise without improving discovery UX. Building an independent Next.js App Router prototype lets `"The Blueprint"` section run end-to-end with server route handlers, strict TypeScript validation, and testable modules while demonstrating exact URL integration (`ContextEntryStrip`) for `cynbit.in`.
@@ -175,3 +182,21 @@ Running 3 browser instances concurrently (`workers: 3`) against a single local N
 
 ### 22. If Cynbit Technologies wanted to deploy Blueprint onto `cynbit.in` in production, how would you integrate it?
 Keep the UI embeddable inside `cynbit.in/contact` (`"The Blueprint."` section) using progressive enhancement: wire product cards on `/products` (`?product=tenantease`, `?product=revio`, `?product=cynbit-studio`) and service cards on `/services` (`?service=...`) directly to `/contact?product=...#blueprint`, replace `/api/blueprint/demo-inquiry` with Cynbit's authenticated CRM/email handler (sending both structured JSON brief + customer notes upon explicit consent), and store opt-in telemetry to calibrate scoring weights using real discovery call outcomes.
+
+### 23. How did you ship a Three.js 3D hero without hurting Lighthouse mobile performance or WebGL-disabled browsers?
+In `ArchitecturalHero.tsx`, `HeroCanvas3D` is loaded via `nextDynamic(..., { ssr: false })` and is only mounted when `window.innerWidth >= 640`, `!prefersReducedMotion`, and idle scheduling fires (`requestIdleCallback` with `650ms` timeout). On mobile phones (`< 640px`), reduced-motion mode, or browsers without WebGL (`!probeCanvas.getContext("webgl2") && !probeCanvas.getContext("webgl")`), the user sees the crisp inline SVG orbital blueprint topology already rendered on SSR with zero WebGL main-thread cost. On desktop, `HeroCanvas3D.tsx` caps pixel ratio at `1.5`, pauses `requestAnimationFrame` via `IntersectionObserver` + `document.hidden`, and tracks all geometries, materials, and the `WebGLRenderer` in `disposables` for clean unmount cleanup.
+
+### 24. How did you optimize Mobile Total Blocking Time (TBT) from 1,590 ms down to 400 ms cleanly in `v1.1.0`?
+Three concrete changes eliminated mobile main-thread contention:
+1. Replacing static `gsap` + `ScrollTrigger` imports in below-fold sections with `IntersectionObserver` (`rootMargin: "260px"`)-gated dynamic imports running only on `window.innerWidth >= 640`.
+2. Code-splitting `StorytellingPipeline`, `InteractiveBentoShowcase`, and `ContextEntryStrip` via `nextDynamic` in `src/app/page.tsx`, shrinking mobile JS bytes (`702 KB` transferred on mobile Lighthouse) and splitting initial hydration work across chunks.
+3. Removing heavy mobile hero `backdrop-blur` compositor passes in favor of solid dark translucency (`bg-[#041b1e]/72`) paired with CSS `.cb-hero-enter` keyframes on initial load instead of mounting GSAP synchronously in the hero.
+
+### 25. You encountered an animation edge case where pulse packets stayed frozen on first render—what caused it and how was it fixed?
+Inside `HeroCanvas3D.tsx`, `startTime` was initialized with `performance.now()` before `requestAnimationFrame(animate)` invoked its first callback. Under headless rendering or throttled startup frames, Chromium can pass a `raf` `now` timestamp slightly earlier than `performance.now()`, producing a negative `elapsedMs` and negative `t`, so `t * speed` in modulo math yielded a negative fractional `u` (or clamped outside `[0, 1)`) and triggered `Vector3`/curve errors or frozen particles. Clamping `elapsedMs = Math.max(0, now - startTime)` and wrapping `u = Math.min(0.9999, Math.max(0, ((t * speed + offset) % 1 + 1) % 1))` eliminated all frame-zero errors.
+
+### 26. Why does GSAP `ScrollTrigger` animate `y`, `x`, and `scale` without fading sections from `opacity: 0`?
+Lighthouse and `@axe-core/playwright` audit color contrast and visibility as soon as elements appear near the viewport. Animating from `opacity: 0` during fast scroll or headless snapshots causes intermediate semi-transparent frames to fail `color-contrast` audits (or leave content hidden if scroll events lag). Keeping `opacity: 1` and animating geometry cleanly (`y: 22`, `x: -34 / +34`, `scale: 0.97`, plus SVG `strokeDashoffset` on the central spine) delivers clear directional motion while achieving `100` Accessibility across desktop and mobile.
+
+### 27. Why wrap Motion primitives in `<LazyMotion features={domAnimation} strict>` and `<MotionConfig>` inside `MotionFeatureBoundary.tsx`?
+Standard `<motion.div>` bundles layout projection and gesture features (`domMax`) even for lightweight transitions. Using `LazyMotion` with `domAnimation` and `m` components restricts shipped features to lightweight DOM animations, `strict` prevents accidental full-bundle `motion.*` imports at compile/runtime, and wrapping the tree in `<MotionConfig reducedMotion={prefersReducedMotion ? "always" : "user"}>` automatically synchronizes Motion components with both OS `prefers-reduced-motion` and our manual navbar **Motion: On / Off** toggle (`MotionProvider.tsx`).

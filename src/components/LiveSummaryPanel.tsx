@@ -17,7 +17,7 @@ interface LiveSummaryPanelProps {
 function StatusBadge({ status }: { status: "answered" | "unknown" | "unanswered" }) {
   if (status === "answered") {
     return (
-      <span className="inline-flex items-center gap-1 rounded bg-[#006067]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#006067]">
+      <span className="inline-flex items-center gap-1 rounded bg-[#006067]/12 px-1.5 py-0.5 text-[10px] font-bold text-[#006067]">
         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
         Answered
       </span>
@@ -63,10 +63,10 @@ function SummaryContent({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Requirement completeness percentage"
-          className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#e6e9e9]"
+          className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#e6e9e9]"
         >
           <div
-            className="h-full rounded-full bg-[#006067] transition-all duration-200"
+            className="h-full rounded-full bg-gradient-to-r from-[#006067] via-[#0d9488] to-[#b45309] transition-all duration-300 ease-out"
             style={{ width: `${summary.completenessPercent}%` }}
           />
         </div>
@@ -89,7 +89,7 @@ function SummaryContent({
       ) : null}
 
       {entryContext ? (
-        <div className="rounded-xl border border-[#006067]/20 bg-[#006067]/5 px-3 py-2 text-xs">
+        <div className="rounded-xl border border-[#006067]/25 bg-[#e6f2f3]/60 px-3 py-2 text-xs">
           <span className="block text-[10px] font-bold uppercase tracking-wider text-[#006067]">
             Originating Context
           </span>
@@ -97,6 +97,14 @@ function SummaryContent({
             {entryContext.label}
           </span>{" "}
           <span className="text-[#3e494a]">({entryContext.kind})</span>
+          <details className="mt-1.5 text-[10.5px] text-[#3e494a]">
+            <summary className="cursor-pointer font-semibold text-[#006067] hover:underline">
+              Inspect technical ID
+            </summary>
+            <p className="mt-1 font-mono">
+              {entryContext.kind}:{entryContext.id}
+            </p>
+          </details>
         </div>
       ) : null}
 
@@ -145,39 +153,41 @@ export function LiveSummaryPanel(props: LiveSummaryPanelProps) {
   return (
     <>
       {/* Mobile / Tablet Expandable Live Summary */}
-      <details className="rounded-2xl border border-[#bdc9ca]/55 bg-[#f7fafa] p-3.5 lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-bold text-[#181c1d]">
+      <details className="overflow-hidden rounded-2xl border border-[#006067]/25 bg-[#f7fafa] shadow-2xs lg:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-[#06282c] px-4 py-3 text-xs font-bold text-white">
           <span>
             Live Blueprint Summary ({props.summary.completenessPercent}%
             complete • {props.summary.answeredCount}/
             {props.summary.totalRelevantCount} answered)
           </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-[#006067]" aria-hidden="true" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-[#ffddb3]" aria-hidden="true" />
         </summary>
-        <div className="mt-3 border-t border-[#bdc9ca]/40 pt-3">
+        <div className="p-4">
           <SummaryContent {...props} />
         </div>
       </details>
 
-      {/* Desktop Sticky Side Summary */}
+      {/* Desktop Sticky Side Summary with Architectural Dark Header */}
       <aside
         aria-label="Live Blueprint summary"
-        className="hidden rounded-2xl border border-[#bdc9ca]/55 bg-[#f7fafa] p-5 lg:sticky lg:top-20 lg:block"
+        className="hidden overflow-hidden rounded-2xl border border-[#006067]/25 bg-white shadow-sm lg:sticky lg:top-20 lg:block"
       >
-        <div className="mb-3 flex items-center justify-between border-b border-[#bdc9ca]/35 pb-2.5">
+        <div className="flex items-center justify-between bg-[#06282c] px-5 py-3.5 text-white">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#774e00]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#ffddb3]">
               Live Capture
             </p>
-            <h4 className="font-[family-name:var(--font-plus-jakarta)] text-sm font-extrabold text-[#181c1d]">
+            <h4 className="font-[family-name:var(--font-plus-jakarta)] text-sm font-extrabold text-white">
               Blueprint Summary
             </h4>
           </div>
-          <span className="rounded bg-white px-2 py-0.5 text-[11px] font-bold text-[#006067] ring-1 ring-[#006067]/20">
+          <span className="rounded-full bg-[#ffddb3] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#291800]">
             {props.summary.completenessLabel}
           </span>
         </div>
-        <SummaryContent {...props} />
+        <div className="p-5">
+          <SummaryContent {...props} />
+        </div>
       </aside>
     </>
   );

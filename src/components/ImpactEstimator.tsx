@@ -1,12 +1,15 @@
 "use client";
 
+import * as m from "motion/react-m";
 import { Calculator } from "lucide-react";
 import { formatCapacityCurrency } from "@/lib/blueprint/estimator";
+import { TRANSITION_SMOOTH } from "@/lib/motion/presets";
 import type {
   CurrencyCode,
   ImpactEstimatorInputs,
   ImpactEstimatorResult,
 } from "@/types/blueprint";
+import { useMotionPreference } from "./MotionProvider";
 
 interface ImpactEstimatorProps {
   inputs: ImpactEstimatorInputs;
@@ -19,6 +22,7 @@ export function ImpactEstimator({
   result,
   onChangeInputs,
 }: ImpactEstimatorProps) {
+  const { prefersReducedMotion } = useMotionPreference();
   const activeCurrency: CurrencyCode =
     inputs.currency === "USD" ? "USD" : "INR";
 
@@ -41,8 +45,9 @@ export function ImpactEstimator({
 
   return (
     <section
+      id="result-estimator"
       aria-labelledby="impact-estimator-heading"
-      className="rounded-2xl border border-[#006067]/25 bg-white p-5 sm:p-6"
+      className="scroll-mt-24 rounded-2xl border border-[#006067]/25 bg-white p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -254,7 +259,7 @@ export function ImpactEstimator({
             </div>
           </div>
 
-          {/* Accessible Before / After Visual Comparison */}
+          {/* Accessible Before / After Visual Comparison with Animated Transitions */}
           <div className="space-y-2 rounded-xl bg-[#f7fafa] p-4">
             <p className="text-xs font-bold text-[#181c1d]">
               Before vs. After Manual Effort Comparison
@@ -280,13 +285,21 @@ export function ImpactEstimator({
                 </span>
               </div>
               <div className="mt-1 flex h-3 w-full overflow-hidden rounded-full bg-[#e6e9e9]">
-                <div
+                <m.div
                   className="h-full bg-[#3e494a]"
-                  style={{ width: `${remainingPercent}%` }}
+                  initial={false}
+                  animate={{ width: `${remainingPercent}%` }}
+                  transition={
+                    prefersReducedMotion ? { duration: 0 } : TRANSITION_SMOOTH
+                  }
                 />
-                <div
+                <m.div
                   className="h-full bg-[#006067]"
-                  style={{ width: `${result.reductionPercent}%` }}
+                  initial={false}
+                  animate={{ width: `${result.reductionPercent}%` }}
+                  transition={
+                    prefersReducedMotion ? { duration: 0 } : TRANSITION_SMOOTH
+                  }
                 />
               </div>
             </div>

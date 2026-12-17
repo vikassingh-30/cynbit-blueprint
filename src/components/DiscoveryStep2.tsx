@@ -1,3 +1,6 @@
+"use client";
+
+import * as m from "motion/react-m";
 import { Check } from "lucide-react";
 import {
   GROWTH_FOCUS_OPTIONS,
@@ -12,11 +15,14 @@ import {
   WORKFLOW_BOTTLENECK_OPTIONS,
   WORKSPACE_TOOL_OPTIONS,
 } from "@/data/catalog";
+import { FADE_UP_ITEM, SPRING_TACTILE, STAGGER_CONTAINER } from "@/lib/motion/presets";
 import type { AdaptiveGroupId } from "@/lib/validation/blueprint";
 import type {
   AdaptiveSignals,
   InquiryChannelId,
 } from "@/types/blueprint";
+import { MotionFeatureBoundary } from "./MotionFeatureBoundary";
+import { useMotionPreference } from "./MotionProvider";
 
 interface DiscoveryStep2Props {
   adaptive: AdaptiveSignals;
@@ -37,15 +43,20 @@ function RadioOptionGroup<T extends string>({
   options,
   value,
   onChange,
+  prefersReducedMotion,
 }: {
   legend: string;
   name: string;
   options: readonly { id: T; label: string }[];
   value: T | undefined;
   onChange: (next: T) => void;
+  prefersReducedMotion: boolean;
 }) {
   return (
-    <fieldset className="space-y-2.5 rounded-2xl border border-[#bdc9ca]/50 bg-[#f7fafa] p-4 sm:p-5">
+    <m.fieldset
+      variants={FADE_UP_ITEM}
+      className="space-y-2.5 rounded-2xl border border-[#bdc9ca]/55 bg-[#f7fafa] p-4 sm:p-5"
+    >
       <legend className="px-1 text-sm font-bold text-[#181c1d]">
         {legend}
       </legend>
@@ -53,11 +64,13 @@ function RadioOptionGroup<T extends string>({
         {options.map((option) => {
           const selected = value === option.id;
           return (
-            <label
+            <m.label
               key={option.id}
-              className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
+              whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+              transition={SPRING_TACTILE}
+              className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-colors has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
                 selected
-                  ? "border-[#006067] bg-white font-semibold text-[#181c1d] ring-1 ring-[#006067]"
+                  ? "border-[#006067] bg-white font-semibold text-[#181c1d] shadow-2xs ring-1 ring-[#006067]"
                   : "border-[#bdc9ca]/60 bg-white text-[#3e494a] hover:border-[#006067]/50"
               }`}
             >
@@ -70,11 +83,11 @@ function RadioOptionGroup<T extends string>({
                 className="h-4 w-4 shrink-0 accent-[#006067]"
               />
               <span>{option.label}</span>
-            </label>
+            </m.label>
           );
         })}
       </div>
-    </fieldset>
+    </m.fieldset>
   );
 }
 
@@ -87,14 +100,22 @@ export function DiscoveryStep2({
   onContinue,
   headingRef,
 }: DiscoveryStep2Props) {
+  const { prefersReducedMotion } = useMotionPreference();
   const hasGroup = (id: AdaptiveGroupId) => activeGroups.includes(id);
 
   return (
-    <div className="space-y-6">
+    <MotionFeatureBoundary>
+      <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#774e00]">
-          Step 2 of 4 — Adaptive Requirements
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#774e00]">
+            Step 2 of 4 — Adaptive Requirements
+          </p>
+          <span className="rounded bg-[#e6f2f3] px-2.5 py-0.5 text-[10px] font-bold text-[#006067]">
+            {activeGroups.length} active branch
+            {activeGroups.length === 1 ? "" : "es"} tailored
+          </span>
+        </div>
         <h3
           ref={headingRef}
           tabIndex={-1}
@@ -110,10 +131,18 @@ export function DiscoveryStep2({
         </p>
       </div>
 
-      <div className="space-y-5">
+      <m.div
+        variants={STAGGER_CONTAINER}
+        initial={prefersReducedMotion ? false : "hidden"}
+        animate="visible"
+        className="space-y-5"
+      >
         {hasGroup("support-leads") ? (
           <div className="space-y-4">
-            <fieldset className="space-y-2.5 rounded-2xl border border-[#bdc9ca]/50 bg-[#f7fafa] p-4 sm:p-5">
+            <m.fieldset
+              variants={FADE_UP_ITEM}
+              className="space-y-2.5 rounded-2xl border border-[#bdc9ca]/55 bg-[#f7fafa] p-4 sm:p-5"
+            >
               <legend className="px-1 text-sm font-bold text-[#181c1d]">
                 Which customer or lead inquiry channels matter most?
               </legend>
@@ -124,7 +153,7 @@ export function DiscoveryStep2({
                   return (
                     <label
                       key={option.id}
-                      className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
+                      className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-colors has-focus-visible:ring-2 has-focus-visible:ring-[#006067] has-focus-visible:ring-offset-2 ${
                         selected
                           ? "border-[#006067] bg-white font-semibold text-[#181c1d] ring-1 ring-[#006067]"
                           : "border-[#bdc9ca]/60 bg-white text-[#3e494a] hover:border-[#006067]/50"
@@ -138,7 +167,7 @@ export function DiscoveryStep2({
                       />
                       <span
                         aria-hidden="true"
-                        className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                        className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                           selected
                             ? "border-[#006067] bg-[#006067] text-white"
                             : "border-[#bdc9ca] bg-white text-transparent"
@@ -151,7 +180,7 @@ export function DiscoveryStep2({
                   );
                 })}
               </div>
-            </fieldset>
+            </m.fieldset>
 
             <RadioOptionGroup
               legend="How sensitive is human handoff & escalation?"
@@ -159,6 +188,7 @@ export function DiscoveryStep2({
               options={REPETITIVE_VOLUME_OPTIONS}
               value={adaptive.repetitiveVolume}
               onChange={(val) => onUpdateAdaptive("repetitiveVolume", val)}
+              prefersReducedMotion={prefersReducedMotion}
             />
           </div>
         ) : null}
@@ -171,6 +201,7 @@ export function DiscoveryStep2({
               options={WORKFLOW_BOTTLENECK_OPTIONS}
               value={adaptive.workflowBottleneck}
               onChange={(val) => onUpdateAdaptive("workflowBottleneck", val)}
+              prefersReducedMotion={prefersReducedMotion}
             />
             <RadioOptionGroup
               legend="Where do these workflows live today?"
@@ -180,6 +211,7 @@ export function DiscoveryStep2({
               onChange={(val) =>
                 onUpdateAdaptive("existingWorkspaceTools", val)
               }
+              prefersReducedMotion={prefersReducedMotion}
             />
           </div>
         ) : null}
@@ -192,6 +224,7 @@ export function DiscoveryStep2({
               options={PLATFORM_SURFACE_OPTIONS}
               value={adaptive.platformSurface}
               onChange={(val) => onUpdateAdaptive("platformSurface", val)}
+              prefersReducedMotion={prefersReducedMotion}
             />
             <RadioOptionGroup
               legend="What is your current cloud or hosting posture?"
@@ -199,6 +232,7 @@ export function DiscoveryStep2({
               options={INFRA_STATE_OPTIONS}
               value={adaptive.infraState}
               onChange={(val) => onUpdateAdaptive("infraState", val)}
+              prefersReducedMotion={prefersReducedMotion}
             />
           </div>
         ) : null}
@@ -210,6 +244,7 @@ export function DiscoveryStep2({
             options={PROPERTY_SCOPE_OPTIONS}
             value={adaptive.propertyScope}
             onChange={(val) => onUpdateAdaptive("propertyScope", val)}
+            prefersReducedMotion={prefersReducedMotion}
           />
         ) : null}
 
@@ -220,6 +255,7 @@ export function DiscoveryStep2({
             options={REPUTATION_SCOPE_OPTIONS}
             value={adaptive.reputationScope}
             onChange={(val) => onUpdateAdaptive("reputationScope", val)}
+            prefersReducedMotion={prefersReducedMotion}
           />
         ) : null}
 
@@ -230,6 +266,7 @@ export function DiscoveryStep2({
             options={LEARNING_SCOPE_OPTIONS}
             value={adaptive.learningScope}
             onChange={(val) => onUpdateAdaptive("learningScope", val)}
+            prefersReducedMotion={prefersReducedMotion}
           />
         ) : null}
 
@@ -240,6 +277,7 @@ export function DiscoveryStep2({
             options={GROWTH_FOCUS_OPTIONS}
             value={adaptive.growthFocus}
             onChange={(val) => onUpdateAdaptive("growthFocus", val)}
+            prefersReducedMotion={prefersReducedMotion}
           />
         ) : null}
 
@@ -250,9 +288,10 @@ export function DiscoveryStep2({
             options={PRIMARY_PAIN_AREA_OPTIONS}
             value={adaptive.primaryPainArea}
             onChange={(val) => onUpdateAdaptive("primaryPainArea", val)}
+            prefersReducedMotion={prefersReducedMotion}
           />
         ) : null}
-      </div>
+      </m.div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#bdc9ca]/35 pt-4">
         <button
@@ -265,11 +304,12 @@ export function DiscoveryStep2({
         <button
           type="button"
           onClick={onContinue}
-          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#006067] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#007b83]"
+          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#006067] px-6 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#007b83]"
         >
           Continue to Project Constraints
         </button>
       </div>
     </div>
+    </MotionFeatureBoundary>
   );
 }

@@ -396,11 +396,21 @@ test.describe("Cynbit Blueprint — End-to-End Journeys & Phase 2.5 Features", (
     await previewGroup.getByRole("button", { name: "Property Ops" }).click();
     await expect(page.getByText("100 / 100 rule fit")).toBeVisible();
 
-    // Bento showcase interactive switching
+    // Hero track preview + Phase 4.2 Scroll-Driven Storytelling + 3D/SVG backdrop
+    await page.locator("#scroll-story").scrollIntoViewIfNeeded();
+    await expect(
+      page.getByRole("heading", {
+        name: /From scattered inquiry to engineered system blueprint/i,
+      })
+    ).toBeVisible();
+
+    // Bento showcase interactive switching & INR micro-calculator
     await page.getByRole("button", { name: "?product=revio" }).click();
     await expect(
       page.getByText(/Multi-branch review sync & sentiment governance/i)
     ).toBeVisible();
+    await page.getByRole("button", { name: "60%" }).click();
+    await expect(page.getByText(/\+99 hrs\/mo/i)).toBeVisible();
 
     // Explicit Motion toggle verification
     const motionBtn = page.getByRole("button", { name: /Motion: On/i });
